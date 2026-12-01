@@ -9,7 +9,9 @@
 // Styling follows settings/donations.js (16px radius cards).
 // ===================================================================
 
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import AccountForm from '@/components/settings/AccountForm';
 
 // ── DUMMY DATA (replaced by the API in Step 1) ───────────────────
 const DUMMY = {
@@ -20,9 +22,9 @@ const DUMMY = {
     environment: 'Test',
   },
   accounts: [
-    { id: 1, label: 'Zakat account',   provider: 'stripe',     accountIdMasked: 'acct_••••••Q7Zk', status: 'Charges · Payouts on', funds: ['Zakat'],                              isDefault: false, isActive: true  },
-    { id: 2, label: 'Sadaqah account', provider: 'stripe',     accountIdMasked: 'acct_••••••M2Rp', status: 'Charges · Payouts on', funds: ['Sadaqah', 'Lillah', 'Water Wells'], isDefault: true,  isActive: true  },
-    { id: 3, label: 'Direct Debit',    provider: 'gocardless', accountIdMasked: 'OR••••••9X',      status: 'Not tested',           funds: [],                                   isDefault: false, isActive: false },
+    { id: 1, label: 'Zakat account',   provider: 'stripe',     accountId: 'acct_1AbcZakatQ7Zk',   accountIdMasked: 'acct_••••••Q7Zk', status: 'Charges · Payouts on', funds: ['Zakat'],                              isDefault: false, isActive: true  },
+    { id: 2, label: 'Sadaqah account', provider: 'stripe',     accountId: 'acct_1AbcSadaqahM2Rp', accountIdMasked: 'acct_••••••M2Rp', status: 'Charges · Payouts on', funds: ['Sadaqah', 'Lillah', 'Water Wells'], isDefault: true,  isActive: true  },
+    { id: 3, label: 'Direct Debit',    provider: 'gocardless', accountId: 'OR0000009X',           accountIdMasked: 'OR••••••9X',      status: 'Not tested',           funds: [],                                   isDefault: false, isActive: false },
   ],
   fees: {
     offerCoverFees: true,
@@ -36,7 +38,32 @@ const COLUMNS = 'minmax(0, 1.4fr) 110px 150px 170px minmax(0, 1.4fr) 90px 90px 7
 
 export default function PaymentSettings() {
   const router = useRouter();
-  const { platform, accounts, fees } = DUMMY;
+  const { platform, fees } = DUMMY;
+  const [accounts, setAccounts] = useState(DUMMY.accounts);
+  const [adding, setAdding] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [toast, setToast] = useState(null);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const t = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const formOpen = adding || editingId !== null;
+  const openAdd = () => { setEditingId(null); setAdding(true); };
+  const openEdit = (id) => { setAdding(false); setEditingId(id); };
+  const closeForm = () => { setAdding(false); setEditingId(null); };
+
+  const handleSaved = (row, mode) => {
+    setAccounts((prev) => {
+      let next = mode === 'add' ? [...prev, row] : prev.map((a) => (a.id === row.id ? row : a));
+      if (row.isDefault) next = next.map((a) => (a.id === row.id ? a : { ...a, isDefault: false }));
+      return next;
+    });
+    closeForm();
+    setToast(`✓ ${row.label} ${mode === 'add' ? 'added' : 'updated'}`);
+  };
 
   const styles = {
     header: { marginBottom: '32px' },
@@ -110,6 +137,11 @@ export default function PaymentSettings() {
       margin: '0 0 24px', padding: '12px 16px', borderRadius: '12px',
       backgroundColor: '#fef3c7', color: '#92400e', fontSize: '13px',
     },
+        toast: {
+      position: 'fixed', right: '24px', bottom: '24px', zIndex: 50,
+      backgroundColor: '#166534', color: 'white', fontSize: '14px', fontWeight: '600',
+      padding: '12px 18px', borderRadius: '12px', boxShadow: '0 6px 20px rgba(0,0,0,0.15)',
+    },
   };
 
   return (
@@ -128,6 +160,7 @@ export default function PaymentSettings() {
       <div style={styles.warn}>
         🧪 Dummy data — this page is not connected to the server yet.
       </div>
+      
 
       {/* ── Section 1: Platform (always read-only) ────────────────── */}
       <section style={styles.panel}>
@@ -167,10 +200,14 @@ export default function PaymentSettings() {
             <h2 style={styles.sectionTitle}>Connected accounts</h2>
             <p style={styles.sectionHint}>The pots donations are paid into. Funds point at one of these.</p>
           </div>
-          <button style={{ ...styles.addBtn, ...styles.disabled }} disabled>
+          <button style={{ ...styles.addBtn, ...(formOpen ? styles.disabled : {}) }} disabled={formOpen} onClick={openAdd}>
             + Add account
           </button>
         </div>
+
+        {adding && (
+          <AccountForm mode="add" otherDefaultExists={accounts.some((a) => a.isDefault)} onSaved={handleSaved} onCancel={closeForm} />
+        )}
 
         <div style={styles.tableHead}>
           <span>Label</span>
@@ -184,7 +221,8 @@ export default function PaymentSettings() {
         </div>
 
         {accounts.map((a) => (
-          <div key={a.id} style={styles.row(a.isActive)}>
+          <div key={a.id}>
+          <div style={styles.row(a.isActive)}>
             <p style={styles.name}>{a.label}</p>
             <span><span style={styles.badge('#eef2ff', '#3730a3')}>{PROVIDER_LABEL[a.provider] || a.provider}</span></span>
             <span><span style={styles.code}>{a.accountIdMasked}</span></span>
@@ -197,8 +235,12 @@ export default function PaymentSettings() {
               </span>
             </span>
             <span style={{ textAlign: 'right' }}>
-              <button style={{ ...styles.editBtn, ...styles.disabled }} disabled>Edit</button>
+              <button style={{ ...styles.editBtn, ...(formOpen ? styles.disabled : {}) }} disabled={formOpen} onClick={() => openEdit(a.id)}>Edit</button>
             </span>
+          </div>
+          {editingId === a.id && (
+            <AccountForm mode="edit" account={a} otherDefaultExists={accounts.some((x) => x.isDefault && x.id !== a.id)} onSaved={handleSaved} onCancel={closeForm} />
+          )}
           </div>
         ))}
 
@@ -233,6 +275,7 @@ export default function PaymentSettings() {
           </div>
         </div>
       </section>
+    {toast && <div style={styles.toast}>{toast}</div>}
     </>
   );
 }
