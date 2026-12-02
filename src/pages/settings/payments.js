@@ -11,7 +11,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import AccountForm from '@/components/settings/AccountForm';
+import AccountForm from '@/components/settings/payments/AccountForm';
 
 // ── DUMMY DATA (replaced by the API in Step 1) ───────────────────
 const DUMMY = {
