@@ -17,7 +17,10 @@ import { useRouter } from 'next/router';
 import { getAllFunds } from '@/services/fundService';
 import FundForm from '@/components/settings/FundForm';
 
-const COLUMNS = 'minmax(0, 1fr) 150px 110px 110px 130px 80px';
+const COLUMNS = 'minmax(0, 1fr) 150px 110px 190px 110px 130px 80px';
+
+// PAY-P0 dummy routing — replaced by fund.account in Step 2
+const DUMMY_ACCOUNT = (code) => (code === 'zakat' ? 'Zakat account' : 'Sadaqah account');
 
 const PLACEHOLDERS = [
   { title: 'Gift Aid Rate',    hint: 'The rate applied when a donor claims Gift Aid' },
@@ -212,6 +215,7 @@ export default function DonationSettings() {
           <span>Name</span>
           <span>Code</span>
           <span>Status</span>
+          <span>Paid into</span>
           <span style={{ textAlign: 'right' }}>Donations</span>
           <span>Added</span>
           <span />
@@ -234,6 +238,7 @@ export default function DonationSettings() {
               </div>
               <span style={styles.skeleton('80px')} />
               <span style={styles.skeleton('60px')} />
+              <span style={styles.skeleton('110px')} />
               <span style={{ ...styles.skeleton('40px'), marginLeft: 'auto' }} />
               <span style={styles.skeleton('90px')} />
               <span />
@@ -261,6 +266,10 @@ export default function DonationSettings() {
                 <span style={styles.badge(fund.isActive)}>
                   {fund.isActive ? '● Active' : '○ Inactive'}
                 </span>
+              </span>
+              <span style={styles.muted}>
+                {DUMMY_ACCOUNT(fund.code)}
+                {fund.code !== 'zakat' && <span style={{ color: '#92400e', fontSize: '11px', marginLeft: '6px' }}>default</span>}
               </span>
               <span style={styles.num}>{(fund.donationCount ?? 0).toLocaleString('en-GB')}</span>
               <span style={styles.muted}>{formatDate(fund.createdAt)}</span>
