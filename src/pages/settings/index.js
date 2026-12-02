@@ -40,9 +40,9 @@ export default function Settings() {
       icon: '💳',
       title: 'Payment Settings',
       description: 'Stripe configuration, bank details, fees',
-      status: 'coming-soon',
+      status: 'available',
       color: '#22c55e',
-      items: ['Stripe API Keys', 'Live/Test Mode', 'Bank Details', 'Fee Settings']
+      items: ['Platform — read-only', 'Connected Accounts — dummy', 'Fee Settings — dummy']
     },
     {
       id: 'email',
@@ -360,6 +360,10 @@ export default function Settings() {
               }
               if (section.id === 'users') {
                 router.push('/settings/users');
+                return;
+              }
+              if (section.id === 'payments') {
+                router.push('/settings/payments');
                 return;
               }
               setActiveSection(section.id);
