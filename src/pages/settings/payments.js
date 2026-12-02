@@ -11,7 +11,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import AccountForm from '@/components/settings/AccountForm';
+import AccountForm from '@/components/settings/payments/AccountForm';
+import { getPaymentConfig } from '@/services/paymentService';
 
 // ── DUMMY DATA (replaced by the API in Step 1) ───────────────────
 const DUMMY = {
@@ -38,12 +39,23 @@ const COLUMNS = 'minmax(0, 1.4fr) 110px 150px 170px minmax(0, 1.4fr) 90px 90px 7
 
 export default function PaymentSettings() {
   const router = useRouter();
-  const { platform } = DUMMY;
-  const [fees, setFees] = useState(DUMMY.fees);
+  const [platform, setPlatform] = useState(null);
+  const [fees, setFees] = useState({ offerCoverFees: true, platformFeePercent: 0, wording: '' });
+  const [error, setError] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const load = async () => {
+    setIsLoading(true); setError(null);
+    const r = await getPaymentConfig();
+    if (r.success) { setPlatform(r.data.platform); setAccounts(r.data.accounts); setFees(r.data.fees); }
+    else setError(r.error);
+    setIsLoading(false);
+  };
+  useEffect(() => { load(); }, []);
   const [feesDirty, setFeesDirty] = useState(false);
   const updateFee = (k, v) => { setFees((f) => ({ ...f, [k]: v })); setFeesDirty(true); };
   const saveFees = () => { setFeesDirty(false); setToast('✓ Fee settings saved'); };   // DUMMY — Step 3 calls the API
-  const [accounts, setAccounts] = useState(DUMMY.accounts);
+  const [accounts, setAccounts] = useState([]);
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [toast, setToast] = useState(null);
@@ -55,6 +67,7 @@ export default function PaymentSettings() {
   }, [toast]);
 
   const formOpen = adding || editingId !== null;
+  const canEdit = accounts.some((a) => a.id !== null);   // rows have no DB id until Step 2
   const openAdd = () => { setEditingId(null); setAdding(true); };
   const openEdit = (id) => { setAdding(false); setEditingId(id); };
   const closeForm = () => { setAdding(false); setEditingId(null); };
@@ -159,7 +172,14 @@ export default function PaymentSettings() {
       border: '1px solid #e5e7eb', backgroundColor: 'white', outline: 'none', boxSizing: 'border-box',
     },
     help: { fontSize: '12px', color: '#6b7280', margin: '8px 0 0 0' },
+        state: { padding: '40px 24px', textAlign: 'center', color: '#6b7280', fontSize: '14px' },
+    retryBtn: {
+      fontSize: '13px', fontWeight: '600', color: '#1e3a5f', background: 'white',
+      border: '1px solid #e5e7eb', borderRadius: '8px', padding: '8px 14px', cursor: 'pointer',
+    },
   };
+  
+  
 
   return (
     <>
@@ -173,11 +193,15 @@ export default function PaymentSettings() {
         </h1>
         <p style={styles.subtitle}>Where donations are paid into, how they are routed, and who covers the fees.</p>
       </div>
-
-      <div style={styles.warn}>
-        🧪 Dummy data — this page is not connected to the server yet.
-      </div>
-      
+            {isLoading ? (
+        <section style={styles.panel}><div style={styles.state}>Loading payment settings…</div></section>
+      ) : error ? (
+        <section style={styles.panel}><div style={styles.state}>
+          <p style={{ color: '#dc2626', margin: '0 0 12px 0' }}>Could not load payment settings.</p>
+          <button style={styles.retryBtn} onClick={load}>Try again</button>
+        </div></section>
+      ) : (
+        <>      
 
       {/* ── Section 1: Platform (always read-only) ────────────────── */}
       <section style={styles.panel}>
@@ -217,7 +241,7 @@ export default function PaymentSettings() {
             <h2 style={styles.sectionTitle}>Connected accounts</h2>
             <p style={styles.sectionHint}>The pots donations are paid into. Funds point at one of these.</p>
           </div>
-          <button style={{ ...styles.addBtn, ...(formOpen ? styles.disabled : {}) }} disabled={formOpen} onClick={openAdd}>
+          <button style={{ ...styles.addBtn, ...(formOpen || !canEdit ? styles.disabled : {}) }} disabled={formOpen || !canEdit} title={!canEdit ? 'Editing arrives in Step 2' : undefined} onClick={openAdd}>
             + Add account
           </button>
         </div>
@@ -238,12 +262,12 @@ export default function PaymentSettings() {
         </div>
 
         {accounts.map((a) => (
-          <div key={a.id}>
+          <div key={a.accountIdMasked}>
           <div style={styles.row(a.isActive)}>
             <p style={styles.name}>{a.label}</p>
-            <span><span style={styles.badge('#eef2ff', '#3730a3')}>{PROVIDER_LABEL[a.provider] || a.provider}</span></span>
+            <span><span style={styles.badge('#eef2ff', '#3730a3')}>{a.providerLabel}</span></span>
             <span><span style={styles.code}>{a.accountIdMasked}</span></span>
-            <span style={a.status === 'Not tested' ? styles.muted : styles.ok}>{a.status}</span>
+            <span style={a.statusOk ? styles.ok : styles.muted}>{a.status}</span>
             <span style={styles.muted}>{a.funds.length ? `${a.funds.length} · ${a.funds.join(', ')}` : '0'}</span>
             <span>{a.isDefault ? <span style={styles.badge('#fef3c7', '#92400e')}>Default</span> : <span style={styles.muted}>—</span>}</span>
             <span>
@@ -252,10 +276,10 @@ export default function PaymentSettings() {
               </span>
             </span>
             <span style={{ textAlign: 'right' }}>
-              <button style={{ ...styles.editBtn, ...(formOpen ? styles.disabled : {}) }} disabled={formOpen} onClick={() => openEdit(a.id)}>Edit</button>
+              <button style={{ ...styles.editBtn, ...(formOpen || a.id === null ? styles.disabled : {}) }} disabled={formOpen || a.id === null} title={a.id === null ? 'Editing arrives in Step 2' : undefined} onClick={() => openEdit(a.id)}>Edit</button>
             </span>
           </div>
-          {editingId === a.id && (
+          {editingId !== null && editingId === a.id && (
             <AccountForm mode="edit" account={a} otherDefaultExists={accounts.some((x) => x.isDefault && x.id !== a.id)} onSaved={handleSaved} onCancel={closeForm} />
           )}
           </div>
@@ -315,6 +339,8 @@ export default function PaymentSettings() {
           </div>
         </div>
       </section>
+        </>
+      )}
     {toast && <div style={styles.toast}>{toast}</div>}
     </>
   );

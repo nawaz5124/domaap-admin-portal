@@ -42,7 +42,7 @@ export default function Settings() {
       description: 'Stripe configuration, bank details, fees',
       status: 'available',
       color: '#22c55e',
-      items: ['Platform — read-only', 'Connected Accounts — dummy', 'Fee Settings — dummy']
+      items: ['Platform — read-only', 'Connected Accounts — live', 'Fee Settings — read-only']
     },
     {
       id: 'email',
