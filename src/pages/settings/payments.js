@@ -38,7 +38,11 @@ const COLUMNS = 'minmax(0, 1.4fr) 110px 150px 170px minmax(0, 1.4fr) 90px 90px 7
 
 export default function PaymentSettings() {
   const router = useRouter();
-  const { platform, fees } = DUMMY;
+  const { platform } = DUMMY;
+  const [fees, setFees] = useState(DUMMY.fees);
+  const [feesDirty, setFeesDirty] = useState(false);
+  const updateFee = (k, v) => { setFees((f) => ({ ...f, [k]: v })); setFeesDirty(true); };
+  const saveFees = () => { setFeesDirty(false); setToast('✓ Fee settings saved'); };   // DUMMY — Step 3 calls the API
   const [accounts, setAccounts] = useState(DUMMY.accounts);
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -142,6 +146,19 @@ export default function PaymentSettings() {
       backgroundColor: '#166534', color: 'white', fontSize: '14px', fontWeight: '600',
       padding: '12px 18px', borderRadius: '12px', boxShadow: '0 6px 20px rgba(0,0,0,0.15)',
     },
+    switch: (on) => ({
+      width: '44px', height: '24px', borderRadius: '12px', border: 'none', padding: 0, position: 'relative',
+      cursor: 'pointer', backgroundColor: on ? '#166534' : '#d1d5db', flexShrink: 0,
+    }),
+    knob: (on) => ({
+      position: 'absolute', top: '3px', left: on ? '23px' : '3px', width: '18px', height: '18px',
+      borderRadius: '50%', backgroundColor: 'white', transition: 'left 120ms',
+    }),
+    input: {
+      fontSize: '14px', color: '#111827', padding: '8px 10px', borderRadius: '8px',
+      border: '1px solid #e5e7eb', backgroundColor: 'white', outline: 'none', boxSizing: 'border-box',
+    },
+    help: { fontSize: '12px', color: '#6b7280', margin: '8px 0 0 0' },
   };
 
   return (
@@ -256,22 +273,45 @@ export default function PaymentSettings() {
             <h2 style={styles.sectionTitle}>Fee settings</h2>
             <p style={styles.sectionHint}>Changes here show on the public donation form straight away.</p>
           </div>
-          <button style={{ ...styles.addBtn, ...styles.disabled }} disabled>
+          <button style={{ ...styles.addBtn, ...(feesDirty ? {} : styles.disabled) }} disabled={!feesDirty} onClick={saveFees}>
             Save
           </button>
         </div>
         <div style={styles.tiles3}>
           <div style={styles.tile}>
             <p style={styles.tileKey}>Offer “cover the fees”</p>
-            <p style={styles.tileVal(fees.offerCoverFees ? '#166534' : '#6b7280')}>{fees.offerCoverFees ? 'On' : 'Off'}</p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '10px' }}>
+              <button
+                type="button" role="switch" aria-checked={fees.offerCoverFees}
+                style={styles.switch(fees.offerCoverFees)}
+                onClick={() => updateFee('offerCoverFees', !fees.offerCoverFees)}
+              >
+                <span style={styles.knob(fees.offerCoverFees)} />
+              </button>
+              <span style={styles.tileVal(fees.offerCoverFees ? '#166534' : '#6b7280')}>{fees.offerCoverFees ? 'On' : 'Off'}</span>
+            </div>
+            <p style={styles.help}>Donor sees a tick box to add the card fee to their gift.</p>
           </div>
           <div style={styles.tile}>
             <p style={styles.tileKey}>Platform fee</p>
-            <p style={styles.tileVal()}>{fees.platformFeePercent.toFixed(1)} % per donation</p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px' }}>
+              <input
+                type="number" min="0" max="10" step="0.1" value={fees.platformFeePercent}
+                style={{ ...styles.input, width: '90px' }}
+                onChange={(e) => updateFee('platformFeePercent', Number(e.target.value))}
+              />
+              <span style={styles.muted}>% per donation</span>
+            </div>
+            <p style={styles.help}>0 = no platform fee is taken.</p>
           </div>
           <div style={styles.tile}>
             <p style={styles.tileKey}>Wording on the form</p>
-            <p style={styles.tileVal()}>{fees.wording}</p>
+            <input
+              type="text" maxLength={60} value={fees.wording}
+              style={{ ...styles.input, marginTop: '8px' }}
+              onChange={(e) => updateFee('wording', e.target.value)}
+            />
+            <p style={styles.help}>{fees.wording.length}/60 characters.</p>
           </div>
         </div>
       </section>
