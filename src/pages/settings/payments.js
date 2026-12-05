@@ -72,14 +72,12 @@ export default function PaymentSettings() {
   const openEdit = (id) => { setAdding(false); setEditingId(id); };
   const closeForm = () => { setAdding(false); setEditingId(null); };
 
-  const handleSaved = (row, mode) => {
-    setAccounts((prev) => {
-      let next = mode === 'add' ? [...prev, row] : prev.map((a) => (a.id === row.id ? row : a));
-      if (row.isDefault) next = next.map((a) => (a.id === row.id ? a : { ...a, isDefault: false }));
-      return next;
-    });
+  const handleSaved = async (row, mode) => {
+    // [PAY-P2] the server is the source of truth — refetch so ids, default,
+    // fund lists and live Stripe status all come from the API, not a client merge.
     closeForm();
     setToast(`✓ ${row.label} ${mode === 'add' ? 'added' : 'updated'}`);
+    await load();
   };
 
   const styles = {
@@ -132,9 +130,9 @@ export default function PaymentSettings() {
     },
     row: (active) => ({
       display: 'grid', gridTemplateColumns: COLUMNS, gap: '12px', alignItems: 'center',
-      padding: '16px 24px', borderBottom: '1px solid #f3f4f6', opacity: active ? 1 : 0.55,
+      padding: '16px 24px', borderBottom: '1px solid #f3f4f6', backgroundColor: active ? 'white' : '#fafafa',
     }),
-    name: { fontSize: '15px', fontWeight: '600', color: '#1e3a5f', margin: 0 },
+    name: (active = true) => ({ fontSize: '15px', fontWeight: '600', color: active ? '#1e3a5f' : '#9ca3af', margin: 0 }),
     code: {
       fontSize: '12px', fontFamily: 'monospace', color: '#6b7280',
       backgroundColor: '#f3f4f6', padding: '3px 8px', borderRadius: '6px', whiteSpace: 'nowrap',
@@ -241,7 +239,7 @@ export default function PaymentSettings() {
             <h2 style={styles.sectionTitle}>Connected accounts</h2>
             <p style={styles.sectionHint}>The pots donations are paid into. Funds point at one of these.</p>
           </div>
-          <button style={{ ...styles.addBtn, ...(formOpen || !canEdit ? styles.disabled : {}) }} disabled={formOpen || !canEdit} title={!canEdit ? 'Editing arrives in Step 2' : undefined} onClick={openAdd}>
+          <button style={{ ...styles.addBtn, ...(formOpen || !canEdit ? styles.disabled : {}) }} disabled={formOpen || !canEdit} title={!canEdit ? 'No accounts loaded yet' : undefined} onClick={openAdd}>
             + Add account
           </button>
         </div>
@@ -264,7 +262,7 @@ export default function PaymentSettings() {
         {accounts.map((a) => (
           <div key={a.accountIdMasked}>
           <div style={styles.row(a.isActive)}>
-            <p style={styles.name}>{a.label}</p>
+            <p style={styles.name(a.isActive)}>{a.label}</p>
             <span><span style={styles.badge('#eef2ff', '#3730a3')}>{a.providerLabel}</span></span>
             <span><span style={styles.code}>{a.accountIdMasked}</span></span>
             <span style={a.statusOk ? styles.ok : styles.muted}>{a.status}</span>
@@ -276,7 +274,7 @@ export default function PaymentSettings() {
               </span>
             </span>
             <span style={{ textAlign: 'right' }}>
-              <button style={{ ...styles.editBtn, ...(formOpen || a.id === null ? styles.disabled : {}) }} disabled={formOpen || a.id === null} title={a.id === null ? 'Editing arrives in Step 2' : undefined} onClick={() => openEdit(a.id)}>Edit</button>
+              <button style={{ ...styles.editBtn, ...(formOpen || a.id === null ? styles.disabled : {}) }} disabled={formOpen || a.id === null} title={a.id === null ? 'No accounts loaded yet' : undefined} onClick={() => openEdit(a.id)}>Edit</button>
             </span>
           </div>
           {editingId !== null && editingId === a.id && (
