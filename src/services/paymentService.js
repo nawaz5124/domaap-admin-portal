@@ -121,3 +121,16 @@ export async function testAccount(id) {
     return failure(error, 'Could not reach the provider.');
   }
 }
+
+
+export async function getPaymentAccounts() {
+  try {
+    const r = await api.get('/admin/payments/accounts/');
+    return { success: true, data: (r.accounts || []).map((a) => ({
+      id: a.id, label: a.label, provider: a.provider, isActive: !!a.is_active, isDefault: !!a.is_default,
+    })) };
+  } catch (error) {
+    logger.error('[PAYMENTS] getPaymentAccounts failed', error.message);
+    return { success: false, error: error.message, data: [] };
+  }
+}
