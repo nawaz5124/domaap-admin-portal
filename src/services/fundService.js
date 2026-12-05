@@ -39,6 +39,8 @@ export function mapApiFund(row) {
     isActive:  row.is_active,
     donationCount: row.donation_count ?? 0,
     createdAt: row.created_at || null,
+    accountId: row.account_id ?? null,
+    accountLabel: row.account_label || null,
   };
 }
 
@@ -75,6 +77,7 @@ function toApiBody(form) {
     colour: form.colour || '',
     emoji: form.emoji || '',
     is_active: !!form.isActive,
+    ...('accountId' in form ? { account_id: form.accountId || null } : {}),
   };
 }
 

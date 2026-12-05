@@ -10,6 +10,10 @@
 // ===================================================================
 
 import { useState } from 'react';
+import { createAccount, updateAccount, testAccount } from '@/services/paymentService';
+
+// API error keys → form field names
+const FIELD_MAP = { external_id: 'accountId', is_active: 'isActive', is_default: 'isDefault', label: 'label', provider: 'provider' };
 
 const PROVIDERS = [
   { value: 'stripe',     label: 'Stripe (connected account)', idHint: 'acct_…  From the Stripe dashboard: Settings → Connect → the account’s ID.' },
@@ -77,8 +81,12 @@ export default function AccountForm({ mode, account = null, otherDefaultExists =
     isDefault: account ? !!account.isDefault : false,
   });
   const [errors, setErrors] = useState({});
-  const [tested, setTested] = useState(isEdit ? 'ok' : null);   // null | 'ok' | 'bad'
+  const [saving, setSaving] = useState(false);
+  const [tested, setTested] = useState(null);   // null | 'ok' | 'bad'
   const [confirmOff, setConfirmOff] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [testNote, setTestNote] = useState('');
+  const [formError, setFormError] = useState('');
 
   const provider = PROVIDERS.find((p) => p.value === form.provider);
   const fundCount = account?.funds?.length || 0;
@@ -88,39 +96,61 @@ export default function AccountForm({ mode, account = null, otherDefaultExists =
 
   const update = (k, v) => { setForm((f) => ({ ...f, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })); if (k === 'accountId' || k === 'provider') setTested(null); };
 
-  const testConnection = () => {
-    // DUMMY: anything that looks like an ID passes; Step 2 calls the API.
-    const ok = form.accountId.trim().length >= 8;
+  const testConnection = async () => {
+    if (isEdit && !form.accountId.trim()) {
+      // Existing row: ask the server to reach the provider with the stored id.
+      setTesting(true);
+      const r = await testAccount(account.id);
+      setTesting(false);
+      const d = r.data || {};
+      if (!r.success) { setTested('bad'); setTestNote(r.error); return; }
+      if (d.reachable === null) { setTested('ok'); setTestNote('Saved — live check not available for this provider yet.'); return; }
+      const ok = !!d.reachable;
+      setTested(ok ? 'ok' : 'bad');
+      setTestNote(ok ? `Reached ${d.name || provider.label.split(' ')[0]} · charges ${d.charges_enabled ? 'on' : 'off'}, payouts ${d.payouts_enabled ? 'on' : 'off'}` : 'Provider could not find this account.');
+      return;
+    }
+    // New id typed: format check now; the server verifies on save and the list shows live status.
+    const id = form.accountId.trim();
+    const ok = form.provider === 'stripe' ? id.startsWith('acct_') && id.length > 8 : id.length >= 4;
     setTested(ok ? 'ok' : 'bad');
-    if (!ok) setErrors((e) => ({ ...e, accountId: 'We could not find this account. Check the ID and try again.' }));
+    setTestNote(ok ? 'Looks right — verified with the provider when you save.' : (form.provider === 'stripe' ? 'Stripe account ids start with acct_' : 'Check the id and try again.'));
+    if (!ok) setErrors((e) => ({ ...e, accountId: 'Check the account ID.' }));
   };
 
   const validate = () => {
     const e = {};
     if (!form.label.trim()) e.label = 'Give the account a label.';
     if (form.label.length > LABEL_MAX) e.label = `Keep it under ${LABEL_MAX} characters.`;
-    if (!form.accountId.trim()) e.accountId = 'The account ID is required.';
-    if (form.isActive && tested !== 'ok') e.accountId = 'Test the connection before switching the account on.';
+    if (!isEdit && !form.accountId.trim()) e.accountId = 'The account ID is required.';
+    if (form.isActive && !isEdit && tested !== 'ok') e.accountId = 'Test the connection before switching the account on.';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
   const turningOff = isEdit && account.isActive && !form.isActive;
 
-  const save = () => {
+  const save = async () => {
     if (!validate()) return;
     if (turningOff && !confirmOff) { setConfirmOff(true); return; }
-    onSaved({
-      id: account?.id ?? Date.now(),
-      label: form.label.trim(),
-      provider: form.provider,
-      accountId: form.accountId.trim(),
-      accountIdMasked: mask(form.accountId),
-      status: tested === 'ok' ? 'Charges · Payouts on' : 'Not tested',
-      funds: account?.funds || [],
-      isDefault: form.isDefault,
-      isActive: form.isActive,
-    }, mode);
+    setSaving(true);
+    setFormError('');
+    const payload = { ...form, label: form.label.trim() };
+    const r = isEdit ? await updateAccount(account.id, payload) : await createAccount(payload);
+    setSaving(false);
+    if (!r.success) {
+      if (r.fieldErrors) {
+        const mapped = {};
+        Object.entries(r.fieldErrors).forEach(([k, msgs]) => { mapped[FIELD_MAP[k] || k] = [].concat(msgs)[0]; });
+        setErrors((e) => ({ ...e, ...mapped }));
+        if (mapped.non_field_errors) setFormError(mapped.non_field_errors);
+      } else {
+        setFormError(r.error);
+      }
+      setConfirmOff(false);
+      return;
+    }
+    onSaved(r.data, mode);
   };
 
   return (
@@ -152,9 +182,10 @@ export default function AccountForm({ mode, account = null, otherDefaultExists =
         <div style={s.field}>
           <span style={s.label}>Connection check</span>
           <div style={s.testRow}>
-            <button type="button" style={s.secondary} onClick={testConnection} disabled={!form.accountId.trim()}>Test connection</button>
-            {tested === 'ok' && <span style={s.testOk}>✓ Reached {provider.label.split(' ')[0]} · charges on, payouts on</span>}
-            {tested === 'bad' && <span style={s.testBad}>✗ Not found</span>}
+            <button type="button" style={s.secondary} onClick={testConnection} disabled={testing || (!isEdit && !form.accountId.trim())}>{testing ? 'Checking…' : 'Test connection'}</button>
+            {testing && <span style={s.help}>Checking…</span>}
+            {!testing && tested === 'ok' && <span style={s.testOk}>✓ {testNote || 'OK'}</span>}
+            {!testing && tested === 'bad' && <span style={s.testBad}>✗ {testNote || 'Not found'}</span>}
           </div>
           <p style={s.help}>Required before an account can be switched on.</p>
         </div>
@@ -168,7 +199,7 @@ export default function AccountForm({ mode, account = null, otherDefaultExists =
           </div>
           <p style={{ ...s.help, marginTop: '8px' }}>
             {lockedOff
-              ? (isTheDefault ? 'This is the default account — pick another default before turning it off.' : `${fundCount} active fund${fundCount > 1 ? 's' : ''} pay into this account. Move them first.`)
+              ? (isTheDefault ? 'This is the default account — pick another default before turning it off.' : `${fundCount} active fund${fundCount > 1 ? 's' : ''} pay${fundCount > 1 ? '' : 's'} into this account. Move them first.`)
               : 'Inactive accounts cannot be chosen for a fund. Existing donations are untouched.'}
           </p>
         </div>
@@ -206,8 +237,9 @@ export default function AccountForm({ mode, account = null, otherDefaultExists =
         <div style={s.footer}>
           <span style={s.meta}>{isEdit ? 'PUT /api/admin/payments/accounts/{id}/ · Trustee only' : 'POST /api/admin/payments/accounts/ · Trustee only'}</span>
           <div style={s.actions}>
-            <button type="button" style={s.secondary} onClick={onCancel}>Cancel</button>
-            <button type="button" style={s.primary(false)} onClick={save}>{isEdit ? 'Save changes' : 'Save account'}</button>
+            {formError && <span style={s.error}>{formError}</span>}
+            <button type="button" style={s.secondary} onClick={onCancel} disabled={saving}>Cancel</button>
+            <button type="button" style={s.primary(saving)} onClick={save} disabled={saving}>{saving ? 'Saving…' : (isEdit ? 'Save changes' : 'Save account')}</button>
           </div>
         </div>
       )}
