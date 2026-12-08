@@ -14,7 +14,7 @@
 
 import { useState, useEffect } from 'react';
 import TwoStepForm from '@/components/auth/TwoStepForm';
-import { isLoginV2Enabled, login as loginV2, authenticate2fa, isMfaPending, fieldErrors } from '@/services/authV2';
+import { isLoginV2Enabled, login as loginV2, authenticate2fa, isMfaPending, fieldErrors, getSession } from '@/services/authV2';
 import { useRouter } from 'next/router';
 import logger from '@/utils/logger';
 
@@ -90,6 +90,11 @@ export default function Login() {
         setStep('code');
       } else if (status === 200) {
         finishV2(body);
+      } else if (status === 409) {
+        // Server says "already signed in" (session cookie alive, portal state lost) → resume it
+        const s = await getSession();
+        if (s.status === 200) finishV2(s.body);
+        else setError('Sign-in failed. Please try again.');
       } else {
         const fe = fieldErrors(body);
         setError(fe.password || fe.email || fe._ || 'Sign-in failed. Please try again.');
