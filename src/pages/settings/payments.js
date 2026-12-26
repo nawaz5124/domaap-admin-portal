@@ -52,9 +52,6 @@ export default function PaymentSettings() {
     setIsLoading(false);
   };
   useEffect(() => { load(); }, []);
-  const [feesDirty, setFeesDirty] = useState(false);
-  const updateFee = (k, v) => { setFees((f) => ({ ...f, [k]: v })); setFeesDirty(true); };
-  const saveFees = () => { setFeesDirty(false); setToast('✓ Fee settings saved'); };   // DUMMY — Step 3 calls the API
   const [accounts, setAccounts] = useState([]);
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -293,11 +290,9 @@ export default function PaymentSettings() {
         <div style={styles.sectionHead}>
           <div>
             <h2 style={styles.sectionTitle}>Fee settings</h2>
-            <p style={styles.sectionHint}>Changes here show on the public donation form straight away.</p>
+            <p style={styles.sectionHint}>The current settings, shown for information. Editing is coming soon.</p>
           </div>
-          <button style={{ ...styles.addBtn, ...(feesDirty ? {} : styles.disabled) }} disabled={!feesDirty} onClick={saveFees}>
-            Save
-          </button>
+          <span style={styles.muted}>Read-only</span>
         </div>
         <div style={styles.tiles3}>
           <div style={styles.tile}>
@@ -305,8 +300,8 @@ export default function PaymentSettings() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '10px' }}>
               <button
                 type="button" role="switch" aria-checked={fees.offerCoverFees}
-                style={styles.switch(fees.offerCoverFees)}
-                onClick={() => updateFee('offerCoverFees', !fees.offerCoverFees)}
+                style={{ ...styles.switch(fees.offerCoverFees), cursor: 'default' }}
+                disabled
               >
                 <span style={styles.knob(fees.offerCoverFees)} />
               </button>
@@ -320,7 +315,7 @@ export default function PaymentSettings() {
               <input
                 type="number" min="0" max="10" step="0.1" value={fees.platformFeePercent}
                 style={{ ...styles.input, width: '90px' }}
-                onChange={(e) => updateFee('platformFeePercent', Number(e.target.value))}
+                disabled
               />
               <span style={styles.muted}>% per donation</span>
             </div>
@@ -331,7 +326,7 @@ export default function PaymentSettings() {
             <input
               type="text" maxLength={60} value={fees.wording}
               style={{ ...styles.input, marginTop: '8px' }}
-              onChange={(e) => updateFee('wording', e.target.value)}
+                disabled
             />
             <p style={styles.help}>{fees.wording.length}/60 characters.</p>
           </div>
