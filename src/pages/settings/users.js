@@ -10,6 +10,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
 import { getAllUsers, createUser, ROLES, roleLabel } from '@/services/userService';
+import { isLoginV2Enabled } from '@/services/authV2';
 
 const COLUMNS = 'minmax(0, 1fr) 220px 100px 110px 130px';
 
@@ -47,13 +48,22 @@ export default function UserSettings() {
     setIsLoading(false);
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    if (!isLoginV2Enabled()) {
+      router.replace('/settings');
+      return;
+    }
+    load();
+  }, [load, router]);
 
   useEffect(() => {
     if (!toast) return undefined;
     const t = setTimeout(() => setToast(null), 3000);
     return () => clearTimeout(t);
   }, [toast]);
+
+  if (!isLoginV2Enabled()) return null;
 
   const openAdd = () => { setForm(EMPTY_FORM); setFieldErrors({}); setFormError(null); setCreated(null); setAdding(true); };
   const closeForm = () => { setAdding(false); setFieldErrors({}); setFormError(null); };
