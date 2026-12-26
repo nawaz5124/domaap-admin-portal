@@ -9,9 +9,11 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import { useComingSoon } from '@/context/ComingSoonContext';
 
 export default function Sidebar({ activeMenu, isOpen, isMobile, onNavigate, user, onLogout }) {
   const router = useRouter();
+  const { showComingSoon } = useComingSoon();
 
   // Menu items - Paths WITHOUT /admin (basePath handles it automatically)
   const menuItems = [
@@ -21,8 +23,8 @@ export default function Sidebar({ activeMenu, isOpen, isMobile, onNavigate, user
     { id: 'donor-profile', label: 'Donor Profile', icon: '👤', path: '/donor-profile' },
     { id: 'reports', label: 'Reports', icon: '📋', path: '/reports' },
     { id: 'email', label: 'Email', icon: '✉️', path: '/email' },
-    { id: 'community', label: 'Community', icon: '🐪', path: '/community' },
-    { id: 'events', label: 'Events', icon: '🗓️', path: '/events' },
+    { id: 'community', label: 'Community', icon: '🐪', path: '/community', parked: true },
+    { id: 'events', label: 'Events', icon: '🗓️', path: '/events', parked: true },
     { id: 'settings', label: 'Settings', icon: '⚙️', path: '/settings' },
   ];
 
@@ -31,6 +33,15 @@ export default function Sidebar({ activeMenu, isOpen, isMobile, onNavigate, user
     if (onNavigate) {
       onNavigate();
     }
+  };
+
+  // Parked pages open the popup instead of the page
+  const handleMenuClick = (event, item) => {
+    if (item.parked) {
+      event.preventDefault();
+      showComingSoon({ title: item.label, icon: item.icon });
+    }
+    handleClick();
   };
 
   // Handle logout
@@ -142,7 +153,7 @@ export default function Sidebar({ activeMenu, isOpen, isMobile, onNavigate, user
             <Link
               key={item.id}
               href={item.path}
-              onClick={handleClick}
+              onClick={(event) => handleMenuClick(event, item)}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -161,16 +172,14 @@ export default function Sidebar({ activeMenu, isOpen, isMobile, onNavigate, user
                 position: 'relative',
                 overflow: 'hidden'
               }}
-              onMouseEnter={(e) => {
+              onMouseEnter={(event) => {
                 if (!active) {
-                  e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.1)';
-                  e.currentTarget.style.transform = 'translateX(4px)';
+                  event.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.1)';
                 }
               }}
-              onMouseLeave={(e) => {
+              onMouseLeave={(event) => {
                 if (!active) {
-                  e.currentTarget.style.backgroundColor = 'transparent';
-                  e.currentTarget.style.transform = 'translateX(0)';
+                  event.currentTarget.style.backgroundColor = 'transparent';
                 }
               }}
             >

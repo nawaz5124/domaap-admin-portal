@@ -148,7 +148,7 @@ export default function DonorBank() {
     );
   };
 
-  const handleViewDonor = (cftNo) => router.push(`/donor-bank/${cftNo}`);
+  const handleViewDonor = (cftNo) => router.push(`/donor/${cftNo}`);
 
   const getSearchTypeLabel = (type) => {
     const labels = { cft: 'CFT No', name: 'Name', contact: 'Email/Phone' };

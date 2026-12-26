@@ -10,9 +10,12 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
 
 import { getDonorDonations, formatCurrency, formatNumber } from '../../../../services/donorProfileService';
+import { useComingSoon } from '@/context/ComingSoonContext';
+
 
 export default function DonationHistory() {
   const router = useRouter();
+  const { showComingSoon } = useComingSoon();
   const { cftNo } = router.query;
   
   // ===================================================================
@@ -340,7 +343,7 @@ export default function DonationHistory() {
         </div>
 
         <div className="filter-actions">
-          <button className="btn-export" onClick={() => alert('Export CSV coming soon!')}>📊 Export</button>
+          <button className="btn-export" onClick={() => showComingSoon({ title: 'Export Donations', icon: '📊' })}>📊 Export</button>
         </div>
       </div>
 

@@ -270,7 +270,7 @@ export default function PaymentSettings() {
         <div style={styles.sectionHead}>
           <div>
             <h2 style={styles.sectionTitle}>Fee settings</h2>
-            <p style={styles.sectionHint}>The current settings, shown for information. Editing is coming soon.</p>
+            <p style={styles.sectionHint}>The current settings, shown for information. Editing is planned for one of our next phases.</p>
           </div>
           <span style={styles.muted}>Read-only</span>
         </div>
