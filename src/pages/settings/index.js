@@ -9,6 +9,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/router';
+import { isLoginV2Enabled } from '@/services/authV2';
 
 
 export default function Settings() {
@@ -349,7 +350,9 @@ export default function Settings() {
 
       {/* Settings Grid */}
       <div style={styles.grid}>
-        {sections.map(section => (
+                {sections
+          .filter(section => section.id !== 'users' || isLoginV2Enabled())
+          .map(section => (
           <div
             key={section.id}
             style={styles.card(section.color, activeSection === section.id)}
