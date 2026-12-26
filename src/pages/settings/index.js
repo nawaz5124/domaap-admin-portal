@@ -96,10 +96,10 @@ export default function Settings() {
   const appInfo = {
     name: 'DOMAAP',
     fullName: 'Donor Management Application Platform',
-    version: '1.0.0',
-    lastUpdated: 'January 2026',
-    organization: 'Camel Foundation Trust',
-    charityNumber: 'Registered Charity',
+    version: '1.1.0',
+    lastUpdated: 'December 2026',
+    organization: 'Camel Foundation',
+    charityNumber: 'Registered Charity No. 1180968',
     support: 'info@camelfoundation.org',
     docs: 'https://docs.camelfoundation.org'
   };
