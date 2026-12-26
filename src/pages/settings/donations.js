@@ -20,9 +20,6 @@ import { getPaymentAccounts } from '@/services/paymentService';
 
 const COLUMNS = 'minmax(0, 1fr) 150px 110px 190px 110px 130px 80px';
 
-// PAY-P0 dummy routing — replaced by fund.account in Step 2
-const DUMMY_ACCOUNT = (code) => (code === 'zakat' ? 'Zakat account' : 'Sadaqah account');
-
 const PLACEHOLDERS = [
   { title: 'Gift Aid Rate',    hint: 'The rate applied when a donor claims Gift Aid' },
   { title: 'Receipt Settings', hint: 'Wording and branding on donor receipts' },

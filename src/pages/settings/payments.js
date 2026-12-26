@@ -14,26 +14,6 @@ import { useRouter } from 'next/router';
 import AccountForm from '@/components/settings/payments/AccountForm';
 import { getPaymentConfig } from '@/services/paymentService';
 
-// ── DUMMY DATA (replaced by the API in Step 1) ───────────────────
-const DUMMY = {
-  platform: {
-    mode: 'TEST',
-    secretKeyMasked: 'sk_test_••••••••4f2a',
-    webhookConfigured: true,
-    environment: 'Test',
-  },
-  accounts: [
-    { id: 1, label: 'Zakat account',   provider: 'stripe',     accountId: 'acct_1AbcZakatQ7Zk',   accountIdMasked: 'acct_••••••Q7Zk', status: 'Charges · Payouts on', funds: ['Zakat'],                              isDefault: false, isActive: true  },
-    { id: 2, label: 'Sadaqah account', provider: 'stripe',     accountId: 'acct_1AbcSadaqahM2Rp', accountIdMasked: 'acct_••••••M2Rp', status: 'Charges · Payouts on', funds: ['Sadaqah', 'Lillah', 'Water Wells'], isDefault: true,  isActive: true  },
-    { id: 3, label: 'Direct Debit',    provider: 'gocardless', accountId: 'OR0000009X',           accountIdMasked: 'OR••••••9X',      status: 'Not tested',           funds: [],                                   isDefault: false, isActive: false },
-  ],
-  fees: {
-    offerCoverFees: true,
-    platformFeePercent: 0.0,
-    wording: 'Add 1.5% to cover card fees',
-  },
-};
-
 const PROVIDER_LABEL = { stripe: 'Stripe', gocardless: 'GoCardless', sumup: 'SumUp' };
 const COLUMNS = 'minmax(0, 1.4fr) 110px 150px 170px minmax(0, 1.4fr) 90px 90px 70px';
 
