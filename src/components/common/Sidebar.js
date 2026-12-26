@@ -172,16 +172,14 @@ export default function Sidebar({ activeMenu, isOpen, isMobile, onNavigate, user
                 position: 'relative',
                 overflow: 'hidden'
               }}
-              onMouseEnter={(e) => {
+              onMouseEnter={(event) => {
                 if (!active) {
-                  e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.1)';
-                  e.currentTarget.style.transform = 'translateX(4px)';
+                  event.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.1)';
                 }
               }}
-              onMouseLeave={(e) => {
+              onMouseLeave={(event) => {
                 if (!active) {
-                  e.currentTarget.style.backgroundColor = 'transparent';
-                  e.currentTarget.style.transform = 'translateX(0)';
+                  event.currentTarget.style.backgroundColor = 'transparent';
                 }
               }}
             >
