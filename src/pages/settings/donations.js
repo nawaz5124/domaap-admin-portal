@@ -16,8 +16,9 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
 import { getAllFunds } from '@/services/fundService';
 import FundForm from '@/components/settings/FundForm';
+import { getPaymentAccounts } from '@/services/paymentService';
 
-const COLUMNS = 'minmax(0, 1fr) 150px 110px 110px 130px 80px';
+const COLUMNS = 'minmax(0, 1fr) 150px 110px 190px 110px 130px 80px';
 
 const PLACEHOLDERS = [
   { title: 'Gift Aid Rate',    hint: 'The rate applied when a donor claims Gift Aid' },
@@ -42,6 +43,11 @@ export default function DonationSettings() {
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [toast, setToast] = useState(null);
+  const [accounts, setAccounts] = useState([]);
+
+  useEffect(() => {
+    getPaymentAccounts().then((r) => { if (r.success) setAccounts(r.data); });
+  }, []);
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -212,13 +218,14 @@ export default function DonationSettings() {
           <span>Name</span>
           <span>Code</span>
           <span>Status</span>
+          <span>Paid into</span>
           <span style={{ textAlign: 'right' }}>Donations</span>
           <span>Added</span>
           <span />
         </div>
 
         {adding && (
-          <FundForm mode="add" otherActiveCount={activeExcluding(null)} onSaved={handleSaved} onCancel={closeForm} />
+          <FundForm mode="add" otherActiveCount={activeExcluding(null)} accounts={accounts} onSaved={handleSaved} onCancel={closeForm} />
         )}
 
         {isLoading ? (
@@ -234,6 +241,7 @@ export default function DonationSettings() {
               </div>
               <span style={styles.skeleton('80px')} />
               <span style={styles.skeleton('60px')} />
+              <span style={styles.skeleton('110px')} />
               <span style={{ ...styles.skeleton('40px'), marginLeft: 'auto' }} />
               <span style={styles.skeleton('90px')} />
               <span />
@@ -262,6 +270,10 @@ export default function DonationSettings() {
                   {fund.isActive ? '● Active' : '○ Inactive'}
                 </span>
               </span>
+              <span style={styles.muted}>
+                {fund.accountLabel || 'Default account'}
+                {!fund.accountId && <span style={{ color: '#92400e', fontSize: '11px', marginLeft: '6px' }}>default</span>}
+              </span>
               <span style={styles.num}>{(fund.donationCount ?? 0).toLocaleString('en-GB')}</span>
               <span style={styles.muted}>{formatDate(fund.createdAt)}</span>
               <span style={{ textAlign: 'right' }}>
@@ -276,7 +288,7 @@ export default function DonationSettings() {
             </div>
             {editingId === fund.id && (
               <FundForm
-                mode="edit" fund={fund} otherActiveCount={activeExcluding(fund.id)}
+                mode="edit" fund={fund} otherActiveCount={activeExcluding(fund.id)} accounts={accounts}
                 onSaved={handleSaved} onCancel={closeForm}
               />
             )}

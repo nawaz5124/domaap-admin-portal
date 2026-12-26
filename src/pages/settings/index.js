@@ -9,6 +9,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/router';
+import { isLoginV2Enabled } from '@/services/authV2';
 
 
 export default function Settings() {
@@ -31,18 +32,18 @@ export default function Settings() {
       icon: '👥',
       title: 'User Management',
       description: 'Admin users, roles, and permissions',
-      status: 'coming-soon',
+      status: 'available',
       color: '#8b5cf6',
-      items: ['Admin Users', 'Roles & Permissions', 'Invite User', 'Access Logs']
+      items: ['Admin Users — live', 'Roles & Permissions — flags for now', 'Invite User — coming soon', 'Access Logs — coming soon']
     },
     {
       id: 'payments',
       icon: '💳',
       title: 'Payment Settings',
       description: 'Stripe configuration, bank details, fees',
-      status: 'coming-soon',
+      status: 'available',
       color: '#22c55e',
-      items: ['Stripe API Keys', 'Live/Test Mode', 'Bank Details', 'Fee Settings']
+      items: ['Platform — read-only', 'Connected Accounts — live', 'Fee Settings — read-only']
     },
     {
       id: 'email',
@@ -349,13 +350,23 @@ export default function Settings() {
 
       {/* Settings Grid */}
       <div style={styles.grid}>
-        {sections.map(section => (
+                {sections
+          .filter(section => section.id !== 'users' || isLoginV2Enabled())
+          .map(section => (
           <div
             key={section.id}
             style={styles.card(section.color, activeSection === section.id)}
             onClick={() => {
               if (section.id === 'donations') {
                 router.push('/settings/donations');
+                return;
+              }
+              if (section.id === 'users') {
+                router.push('/settings/users');
+                return;
+              }
+              if (section.id === 'payments') {
+                router.push('/settings/payments');
                 return;
               }
               setActiveSection(section.id);

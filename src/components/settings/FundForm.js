@@ -25,7 +25,7 @@ const TAGLINE_MAX = 60;
 const HEX = /^#[0-9a-f]{6}$/i;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 // API field -> form field, for inline placement of server errors
-const API_FIELDS = { name: 'name', tagline: 'tagline', colour: 'colour', emoji: 'emoji', is_active: 'isActive' };
+const API_FIELDS = { name: 'name', tagline: 'tagline', colour: 'colour', emoji: 'emoji', is_active: 'isActive', account_id: 'accountId' };
 
 function formatDate(iso) {
   if (!iso) return '—';
@@ -106,7 +106,7 @@ const s = {
   confirmText: { fontSize: '13px', color: '#78350f', margin: '0 0 6px 0' },
 };
 
-export default function FundForm({ mode, fund = null, otherActiveCount = 0, onSaved, onCancel }) {
+export default function FundForm({ mode, fund = null, otherActiveCount = 0, accounts = [], onSaved, onCancel }) {
   const isEdit = mode === 'edit';
   const [form, setForm] = useState({
     name: fund?.name || '',
@@ -114,6 +114,7 @@ export default function FundForm({ mode, fund = null, otherActiveCount = 0, onSa
     emoji: fund?.emoji || '',
     colour: fund?.colour || '',
     isActive: fund ? !!fund.isActive : true,
+    accountId: fund?.accountId ?? '',
   });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -143,6 +144,7 @@ export default function FundForm({ mode, fund = null, otherActiveCount = 0, onSa
     if (form.tagline.length > TAGLINE_MAX) next.tagline = `Keep it to ${TAGLINE_MAX} characters.`;
     const colour = normaliseColour(form.colour);
     if (colour && !HEX.test(colour)) next.colour = 'Colour must be a hex value like #0ea5e9.';
+    if (code === 'zakat' && form.accountId === '') next.accountId = 'Choose the Zakat account. Zakat must not go to the default account.';
     return next;
   };
 
@@ -158,6 +160,7 @@ export default function FundForm({ mode, fund = null, otherActiveCount = 0, onSa
       emoji: form.emoji.trim(),
       colour: normaliseColour(form.colour),
       isActive: form.isActive,
+      accountId: form.accountId === '' ? null : Number(form.accountId),
     };
     const result = isEdit ? await updateFund(fund.id, payload) : await createFund(payload);
     setSaving(false);
@@ -224,7 +227,23 @@ export default function FundForm({ mode, fund = null, otherActiveCount = 0, onSa
             : <p style={s.help}>Optional. One short line under the name on the donation form.</p>}
         </div>
 
-                <div style={s.field}>
+        <div style={s.field}>
+          <label style={s.label}>Paid into</label>
+          <select
+            style={s.input(errors.accountId)} value={form.accountId}
+            onChange={(e) => update('accountId', e.target.value)}
+          >
+            <option value="">Default account</option>
+            {accounts.filter((a) => a.isActive).map((a) => (
+              <option key={a.id} value={a.id}>{a.label}{a.isDefault ? ' (default)' : ''}</option>
+            ))}
+          </select>
+          {errors.accountId
+            ? <p style={s.error}>{errors.accountId}</p>
+            : <p style={s.help}>Where donations to this type land. Blank = the organisation's default account.</p>}
+        </div>
+
+        <div style={s.field}>
           <label style={s.label}>Icon</label>
           <div style={s.emojiRow}>
             <div
