@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { QRCodeSVG } from 'qrcode.react';
-import { getTotp, activateTotp, createRecoveryCodes, getAuthenticators, fieldErrors } from '@/services/authV2';
+import { getTotp, activateTotp, createRecoveryCodes, getAuthenticators, fieldErrors, isLoginV2Enabled } from '@/services/authV2';
 
 const card  = { background: '#fff', borderRadius: '16px', padding: '28px', boxShadow: '0 1px 3px rgba(0,0,0,.08)', maxWidth: '560px' };
 const label = { display: 'block', fontSize: '14px', fontWeight: '600', color: '#374151', marginBottom: '8px' };
@@ -26,6 +26,10 @@ export default function Security() {
   const [authenticators, setAuthenticators] = useState([]);
 
   useEffect(() => {
+    if (!isLoginV2Enabled()) {
+      router.replace('/settings');
+      return;
+    }
     (async () => {
       const { status, body } = await getTotp();
       if (status === 404 && body?.meta?.totp_url) {
@@ -53,6 +57,8 @@ export default function Security() {
   };
 
   const copyCodes = () => navigator.clipboard?.writeText(codes.join('\n'));
+
+  if (!isLoginV2Enabled()) return null;
 
   return (
     <div style={{ padding: '24px' }}>
