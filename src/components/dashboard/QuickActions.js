@@ -137,7 +137,11 @@ function ActionButton({ action }) {
         }}
       >
         <span style={{ opacity: 0.5 }}>{action.icon}</span>
-        <span>{action.label} · Soon</span>
+        <span>
+          {action.label}
+          <br />
+          Next phase
+        </span>
       </button>
     );
   }

@@ -99,7 +99,7 @@ export default function ComingSoonModal({ isOpen, onClose, feature }) {
             color: '#6b7280',
             margin: '0 0 20px 0',
           }}>
-            This feature is coming soon, Insha Allah! 🤲
+            This feature is planned for one of our next phases, Insha Allah. 🤲
           </p>
 
           {/* Features list (if provided) */}
@@ -110,7 +110,7 @@ export default function ComingSoonModal({ isOpen, onClose, feature }) {
                 color: '#6b7280',
                 margin: '0 0 8px 0',
               }}>
-                We're working hard to bring you:
+                What it will include:
               </p>
               <p style={{
                 fontSize: '14px',
@@ -194,7 +194,6 @@ export const COMING_SOON_FEATURES = {
     id: 'receipts',
     title: 'Generate Receipts',
     icon: '🧾',
-    phase: 'Phase 2',
     details: [
       'Automatic Receipt Generation',
       'Bulk PDF Downloads',
@@ -206,7 +205,6 @@ export const COMING_SOON_FEATURES = {
     id: 'gift-aid',
     title: 'Gift Aid Claim',
     icon: '🎁',
-    phase: 'Phase 2',
     details: [
       'HMRC Submission',
       'Eligible Donation Tracking',
@@ -218,7 +216,6 @@ export const COMING_SOON_FEATURES = {
     id: 'alerts',
     title: 'View Alerts',
     icon: '🔔',
-    phase: 'Phase 2',
     details: [
       'DD Cancellation Alerts',
       'Payment Failure Notifications',

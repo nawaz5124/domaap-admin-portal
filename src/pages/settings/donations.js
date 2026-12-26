@@ -304,7 +304,7 @@ export default function DonationSettings() {
             <div>
               <h2 style={styles.sectionTitle}>
                 {p.title}
-                <span style={styles.soon}>🚧 Coming soon</span>
+                <span style={styles.soon}>Next phase</span>
               </h2>
               <p style={styles.sectionHint}>{p.hint}</p>
             </div>
