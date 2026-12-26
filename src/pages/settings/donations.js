@@ -131,7 +131,7 @@ export default function DonationSettings() {
     },
     row: (active) => ({
       display: 'grid', gridTemplateColumns: COLUMNS, gap: '16px', alignItems: 'center',
-      padding: '16px 24px', borderBottom: '1px solid #f3f4f6', opacity: active ? 1 : 0.55,
+      padding: '16px 24px', borderBottom: '1px solid #f3f4f6', backgroundColor: active ? 'white' : '#fafafa',
     }),
     nameCell: { display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0 },
     swatch: (colour) => ({
@@ -139,7 +139,7 @@ export default function DonationSettings() {
     }),
     emoji: { fontSize: '26px', width: '36px', textAlign: 'center', flexShrink: 0 },
     nameBlock: { minWidth: 0 },
-    name: { fontSize: '15px', fontWeight: '600', color: '#1e3a5f', margin: 0 },
+    name: (active) => ({ fontSize: '15px', fontWeight: '600', color: active ? '#1e3a5f' : '#9ca3af', margin: 0 }),
     tagline: {
       fontSize: '13px', color: '#6b7280', margin: '2px 0 0 0',
       overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
@@ -260,7 +260,7 @@ export default function DonationSettings() {
                 <span style={styles.swatch(fund.colour)} />
                 <span style={styles.emoji}>{fund.emoji}</span>
                 <div style={styles.nameBlock}>
-                  <p style={styles.name}>{fund.name}</p>
+                  <p style={styles.name(fund.isActive)}>{fund.name}</p>
                   <p style={styles.tagline}>{fund.tagline || '—'}</p>
                 </div>
               </div>
