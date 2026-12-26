@@ -18,6 +18,7 @@ import {
   formatCurrency,
   formatNumber,
 } from '../../services/reportService';
+import { useComingSoon } from '@/context/ComingSoonContext';
 
 // ==================================================================
 // TAX YEAR HELPER
@@ -38,6 +39,7 @@ export default function Reports() {
   // ==================================================================
   // REPORT TYPE DEFINITIONS - Email Centre coloured buttons
   // ==================================================================
+  const { showComingSoon } = useComingSoon();
   const reportTypes = [
     {
       id: 'donation',
@@ -366,11 +368,7 @@ export default function Reports() {
     const result = await downloadReport(buildParams({ format }));
 
     if (!result.success) {
-      if (format === 'pdf') {
-        alert('PDF download coming soon! Use CSV for now.');
-      } else {
-        alert(`Download failed: ${result.error}`);
-      }
+      showComingSoon({ title: `${format.toUpperCase()} Download`, icon: '📋' });
     }
 
     setDownloading(null);

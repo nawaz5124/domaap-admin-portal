@@ -10,9 +10,11 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
 
 import { getDonorProfile, deleteDonor } from '../../../services/donorProfileService';
+import { useComingSoon } from '@/context/ComingSoonContext';
 
 export default function DonorProfile() {
   const router = useRouter();
+  const { showComingSoon } = useComingSoon();
   const { cftNo } = router.query;
   
   // ===================================================================
@@ -266,13 +268,13 @@ export default function DonorProfile() {
           <div className="actions-card">
             <h3 className="card-title">⚡ Quick Actions</h3>
 
-            <button className="action-btn yellow" onClick={() => alert('Send Email feature coming soon!')}>
+            <button className="action-btn yellow" onClick={() => showComingSoon({ title: 'Send Email', icon: '✉️' })}>
               <span>✉️</span> Send E-Mail
             </button>
             <button className="action-btn yellow" onClick={() => router.push(`/donor/${donor.cftNo}/edit`)}>
               <span>✏️</span> Edit Profile
             </button>
-            <button className="action-btn green" onClick={() => alert('Generate Receipt feature coming soon!')}>
+            <button className="action-btn green" onClick={() => showComingSoon({ title: 'Generate Receipt', icon: '🧾' })}>
               <span>🧾</span> Generate Receipt
             </button>
             <button className="action-btn blue" onClick={() => router.push(`/donor/${donor.cftNo}/donations/history`)}>

@@ -43,7 +43,7 @@ const getQuickActionsConfig = (alertCount = 0) => [
     color: '#ef4444',
     bgColor: '#fef2f2',
     borderColor: '#fecaca',
-    href: '/portal/receipts',
+    comingSoon: true,
   },
   {
     label: 'Gift Aid Claim',
@@ -51,7 +51,7 @@ const getQuickActionsConfig = (alertCount = 0) => [
     color: '#ca8a04',
     bgColor: '#fefce8',
     borderColor: '#fef08a',
-    href: '/portal/gift-aid',
+    comingSoon: true,
   },
   {
     label: `View Alerts (${alertCount})`,
@@ -59,7 +59,7 @@ const getQuickActionsConfig = (alertCount = 0) => [
     color: '#ef4444',
     bgColor: '#fef2f2',
     borderColor: '#fecaca',
-    href: '/portal/alerts',
+    comingSoon: true,
   },
 ];
 
@@ -116,6 +116,35 @@ function QuickActionsSkeleton() {
 // SINGLE ACTION BUTTON
 // ===================================================================
 function ActionButton({ action }) {
+  // Page not built yet: show a grey button that can't be clicked
+  if (action.comingSoon) {
+    return (
+      <button
+        disabled
+        style={{
+          backgroundColor: '#f9fafb',
+          border: '1px solid #e5e7eb',
+          borderRadius: '10px',
+          padding: '14px 12px',
+          cursor: 'not-allowed',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '8px',
+          color: '#9ca3af',
+          fontWeight: '500',
+          fontSize: '13px',
+        }}
+      >
+        <span style={{ opacity: 0.5 }}>{action.icon}</span>
+        <span>
+          {action.label}
+          <br />
+          Next phase
+        </span>
+      </button>
+    );
+  }
   const handleMouseOver = (e) => {
     e.currentTarget.style.transform = 'translateY(-2px)';
     e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';

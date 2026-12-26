@@ -10,10 +10,12 @@
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { isLoginV2Enabled } from '@/services/authV2';
+import { useComingSoon } from '@/context/ComingSoonContext';
 
 
 export default function Settings() {
   const router = useRouter();
+  const { showComingSoon } = useComingSoon();
   const [activeSection, setActiveSection] = useState(null);
 
   // Settings sections
@@ -34,7 +36,7 @@ export default function Settings() {
       description: 'Admin users, roles, and permissions',
       status: 'available',
       color: '#8b5cf6',
-      items: ['Admin Users — live', 'Roles & Permissions — flags for now', 'Invite User — coming soon', 'Access Logs — coming soon']
+      items: ['Admin Users — live', 'Roles & Permissions — next phase', 'Invite User — next phase', 'Access Logs — next phase']
     },
     {
       id: 'payments',
@@ -61,7 +63,7 @@ export default function Settings() {
       description: 'Fund types, Gift Aid settings', 
       status: 'available',
       color: '#ec4899',
-      items: ['Donation Types — live', 'Gift Aid Rate — coming soon', 'Receipt Settings — coming soon']
+      items: ['Donation Types — live', 'Gift Aid Rate — next phase', 'Receipt Settings — next phase']
     },
     {
       id: 'notifications',
@@ -96,10 +98,10 @@ export default function Settings() {
   const appInfo = {
     name: 'DOMAAP',
     fullName: 'Donor Management Application Platform',
-    version: '1.0.0',
-    lastUpdated: 'January 2026',
-    organization: 'Camel Foundation Trust',
-    charityNumber: 'Registered Charity',
+    version: '1.1.0',
+    lastUpdated: 'December 2026',
+    organization: 'Camel Foundation',
+    charityNumber: 'Registered Charity No. 1180968',
     support: 'info@camelfoundation.org',
     docs: 'https://docs.camelfoundation.org'
   };
@@ -387,7 +389,7 @@ export default function Settings() {
               <h3 style={styles.cardTitle}>
                 {section.title}
                 <span style={styles.statusBadge(section.status)}>
-                  {section.status === 'available' ? '✅ Available' : '🚧 Coming Soon'}
+                  {section.status === 'available' ? '✅ Available' : 'Next phase'}
                 </span>
               </h3>
               <p style={styles.cardDescription}>{section.description}</p>
@@ -442,25 +444,25 @@ export default function Settings() {
         <div style={styles.quickLinks}>
           <button 
             style={styles.quickLinkBtn('#3b82f6')}
-            onClick={() => window.open(appInfo.docs, '_blank')}
+            onClick={() => showComingSoon({ title: 'Documentation', icon: '📚' })}
           >
             📚 Documentation
           </button>
           <button 
             style={styles.quickLinkBtn('#22c55e')}
-            onClick={() => alert('Feature request form coming soon!')}
+            onClick={() => showComingSoon({ title: 'Feature Request', icon: '💡' })}
           >
             💡 Request Feature
           </button>
           <button 
             style={styles.quickLinkBtn('#f59e0b')}
-            onClick={() => alert('Bug report form coming soon!')}
+            onClick={() => showComingSoon({ title: 'Report a Bug', icon: '🐛' })}
           >
             🐛 Report Bug
           </button>
           <button 
             style={styles.quickLinkBtn('#8b5cf6')}
-            onClick={() => alert('Changelog coming soon!')}
+            onClick={() => showComingSoon({ title: 'Changelog', icon: '📋' })}
           >
             📋 Changelog
           </button>
@@ -484,9 +486,9 @@ export default function Settings() {
               {sections.find(s => s.id === activeSection)?.title}
             </h3>
             <p style={styles.modalText}>
-              This feature is coming soon, Insha Allah! 🤲
+              This feature is planned for one of our next phases, Insha Allah. 🤲
               <br /><br />
-              We're working hard to bring you:
+              What it will include:
               <br />
               <strong>{sections.find(s => s.id === activeSection)?.items.join(', ')}</strong>
             </p>
