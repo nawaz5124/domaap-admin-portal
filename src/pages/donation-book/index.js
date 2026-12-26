@@ -127,7 +127,7 @@ export default function DonationBook() {
   // FIX: Use window.location.href instead of router.push (avoids 404)
   // ===================================================================
   const handleViewDonor = (cftNo) => {
-    if (cftNo) window.location.href = `/portal/donor-bank/${cftNo}`;
+    if (cftNo) window.location.href = `/portal/donor/${cftNo}`;
   };
 
   // ===================================================================
@@ -315,7 +315,7 @@ export default function DonationBook() {
                     <td>
                       {donation.donorCft ? (
                         <a
-                          href={`/portal/donor-bank/${donation.donorCft}`}
+                          href={`/portal/donor/${donation.donorCft}`}
                           onClick={(e) => { e.preventDefault(); handleViewDonor(donation.donorCft); }}
                           className={styles.donorLink}
                         >
