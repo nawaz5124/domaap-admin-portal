@@ -442,7 +442,7 @@ export default function Settings() {
         <div style={styles.quickLinks}>
           <button 
             style={styles.quickLinkBtn('#3b82f6')}
-            onClick={() => window.open(appInfo.docs, '_blank')}
+            onClick={() => alert('Documentation coming soon!')}
           >
             📚 Documentation
           </button>
