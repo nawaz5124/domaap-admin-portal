@@ -23,6 +23,7 @@ import logger from '@/utils/logger';
 import { logout } from '@/services/api';
 import { isLoginV2Enabled, logoutV2 } from '@/services/authV2';
 import { getCurrentUser } from '@/services/userService';
+import { CurrentUserProvider } from '@/context/CurrentUserContext';
 
 export default function Layout({ children, activeMenu }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -61,7 +62,9 @@ export default function Layout({ children, activeMenu }) {
     };
 
     checkAuth();
-  }, [router]);
+    // Empty list = run once when the portal loads, not on every page change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ===================================================================
   // 📱 Check for Mobile on Mount and Resize
@@ -288,7 +291,9 @@ export default function Layout({ children, activeMenu }) {
             overflowX: 'hidden',
           }}
         >
-          {children}
+          <CurrentUserProvider user={user}>
+            {children}
+          </CurrentUserProvider>
         </div>
       </main>
     </div>
