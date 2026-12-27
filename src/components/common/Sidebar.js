@@ -10,6 +10,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useComingSoon } from '@/context/ComingSoonContext';
+import { roleLabel } from '@/services/userService';
 
 export default function Sidebar({ activeMenu, isOpen, isMobile, onNavigate, user, onLogout }) {
   const router = useRouter();
@@ -74,15 +75,7 @@ export default function Sidebar({ activeMenu, isOpen, isMobile, onNavigate, user
   };
 
   // Get role label
-  const getRoleLabel = () => {
-    if (user?.is_superuser) {
-      return 'Super Admin';
-    }
-    if (user?.is_staff) {
-      return 'Admin';
-    }
-    return 'User';
-  };
+  const getRoleLabel = () => roleLabel(user?.role);
 
   // Check if menu item is active (including sub-routes)
   const isActive = (itemId, itemPath) => {
@@ -250,7 +243,7 @@ export default function Sidebar({ activeMenu, isOpen, isMobile, onNavigate, user
             {getDisplayName()}
           </div>
           <div style={{ 
-            color: user?.is_superuser ? '#fbbf24' : 'rgba(255,255,255,0.5)', 
+            color: user?.role === 'owner' ? '#fbbf24' : 'rgba(255,255,255,0.5)', 
             fontSize: '12px' 
           }}>
             {getRoleLabel()}

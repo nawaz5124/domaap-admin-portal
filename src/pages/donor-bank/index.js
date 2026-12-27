@@ -17,6 +17,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
 import DonorSearchCards from '../../components/common/DonorSearchCards';
+import PermissionButton from '../../components/common/PermissionButton';
 import { getDonorStats, getDonorList } from '../../services/donorService';
 import { useComingSoon } from '../../context/ComingSoonContext';
 
@@ -182,8 +183,9 @@ export default function DonorBank() {
             {statsLoading ? '...' : `${stats.total.toLocaleString()} total donors`}
           </span>
         </div>
-        <button
-           onClick={() => router.push('/donor/new')}
+        <PermissionButton
+          action="createDonor"
+          onClick={() => router.push('/donor/new')}
           style={{
             backgroundColor: '#22c55e',
             color: 'white',
@@ -198,7 +200,7 @@ export default function DonorBank() {
             gap: '8px',
           }}>
           {'\u2795'} <span className="btn-text">Add Donor</span>
-        </button>
+        </PermissionButton>
       </div>
 
       {/* ==================== SEARCH ==================== */}
@@ -259,7 +261,7 @@ export default function DonorBank() {
         <div className="filter-spacer" />
 
         <div className="filter-buttons">
-          <button className="filter-btn" style={{
+          <PermissionButton action="downloadReports" className="filter-btn" style={{
             padding: '12px 20px',
             borderRadius: '8px',
             border: 'none',
@@ -274,8 +276,8 @@ export default function DonorBank() {
             fontSize: '14px',
           }}>
             {'\uD83D\uDCCA'} <span className="btn-text">Export</span>
-          </button>
-          <button className="filter-btn" style={{
+          </PermissionButton>
+          <PermissionButton action="sendEmail" className="filter-btn" style={{
             padding: '12px 20px',
             borderRadius: '8px',
             border: 'none',
@@ -290,7 +292,7 @@ export default function DonorBank() {
             fontSize: '14px',
           }}>
             {'\u2709\uFE0F'} <span className="btn-text">Email</span>
-          </button>
+          </PermissionButton>
         </div>
       </div>
 
@@ -576,15 +578,18 @@ export default function DonorBank() {
         </div>
         <div className="quick-actions-grid">
           {[
-            { label: 'Add New Donor', icon: '\u2795', color: '#22c55e', bgColor: '#f0fdf4', borderColor: '#bbf7d0', href: '/donor/new' },
-            { label: 'Send Email', icon: '\u2709\uFE0F', color: '#3b82f6', bgColor: '#eff6ff', borderColor: '#bfdbfe', href: '/email' },
+            { label: 'Add New Donor', icon: '\u2795', color: '#22c55e', bgColor: '#f0fdf4', borderColor: '#bbf7d0', href: '/donor/new', permission: 'createDonor' },
+            { label: 'Send Email', icon: '\u2709\uFE0F', color: '#3b82f6', bgColor: '#eff6ff', borderColor: '#bfdbfe', href: '/email', permission: 'sendEmail' },
             { label: 'Generate Report', icon: '\uD83D\uDCCB', color: '#f97316', bgColor: '#fff7ed', borderColor: '#fed7aa', href: '/reports' },
             { label: 'Generate Receipts', icon: '\uD83E\uDDFE', color: '#ef4444', bgColor: '#fef2f2', borderColor: '#fecaca', comingSoon: 'receipts' },
             { label: 'Gift Aid Claim', icon: '\uD83C\uDF81', color: '#ca8a04', bgColor: '#fefce8', borderColor: '#fef08a', comingSoon: 'giftAid' },
             { label: 'View Alerts', icon: '\uD83D\uDD14', color: '#ef4444', bgColor: '#fef2f2', borderColor: '#fecaca', comingSoon: 'alerts' },
-          ].map((action, index) => (
-            <button
+          ].map((action, index) => {
+            const ButtonTag = action.permission ? PermissionButton : 'button';
+            return (
+            <ButtonTag
               key={index}
+              action={action.permission}
               onClick={() => action.href ? router.push(action.href) : showComingSoon(action.comingSoon)}
               onMouseOver={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)'; }}
               onMouseOut={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none'; }}
@@ -606,8 +611,9 @@ export default function DonorBank() {
             >
               <span>{action.icon}</span>
               <span className="btn-text">{action.label}</span>
-            </button>
-          ))}
+            </ButtonTag>
+            );
+          })}
         </div>
       </div>
 
