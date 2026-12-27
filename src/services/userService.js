@@ -67,6 +67,17 @@ export async function getAllUsers() {
   }
 }
 
+// Who is signed in, and what is their role? The backend decides, not the browser.
+export async function getCurrentUser() {
+  try {
+    const response = await api.get('/admin/me/');
+    return { success: true, data: mapApiUser(response.user) };
+  } catch (error) {
+    logger.error('[USERS] getCurrentUser failed', error.message);
+    return { success: false, error: error.message || 'Failed to load your role' };
+  }
+}
+
 export async function createUser(form) {
   try {
     const response = await api.post('/admin/users/', toApiBody(form));

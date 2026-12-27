@@ -22,6 +22,7 @@ import Sidebar from './Sidebar';
 import logger from '@/utils/logger';
 import { logout } from '@/services/api';
 import { isLoginV2Enabled, logoutV2 } from '@/services/authV2';
+import { getCurrentUser } from '@/services/userService';
 
 export default function Layout({ children, activeMenu }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -40,8 +41,15 @@ export default function Layout({ children, activeMenu }) {
         const storedUser = localStorage.getItem('user');
         
         if (storedUser) {
-          setUser(JSON.parse(storedUser));
+          const savedUser = JSON.parse(storedUser);
+          setUser((currentUser) => currentUser || savedUser);
           setIsLoading(false);
+
+          // Ask the backend for the real role. If it fails, role is null = no permission.
+          getCurrentUser().then((result) => {
+            const roleDetails = result.success ? result.data : { role: null };
+            setUser({ ...savedUser, ...roleDetails });
+          });
         } else {
           logger.debug('🔐 No user found, redirecting to login...');
           router.push('/login');
