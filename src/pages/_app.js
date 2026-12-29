@@ -31,6 +31,9 @@ const publicPages = [
   '/500',
 ];
 
+// Pages parked until they have real data (sub-pages included)
+const parkedPages = ['/community', '/events'];
+
 // Map routes to activeMenu values for sidebar highlighting
 const routeToMenu = {
   '/dashboard': 'dashboard',
@@ -60,6 +63,27 @@ function isPublicPage(pathname) {
   // Exclude root '/' from this check to avoid matching everything
   return publicPages.some(page => 
     page !== '/' && pathname.startsWith(page + '/')
+  );
+}
+
+/**
+ * Check if the current page is parked
+ */
+function isParkedPage(pathname) {
+  return parkedPages.some(page =>
+    pathname === page || pathname.startsWith(page + '/')
+  );
+}
+
+// Shown instead of a parked page
+function ParkedPageMessage() {
+  return (
+    <div style={{ textAlign: 'center', padding: '80px 20px' }}>
+      <h1 style={{ color: '#1e3a5f', fontSize: '22px' }}>Next phase</h1>
+      <p style={{ color: '#6b7280', fontSize: '15px' }}>
+        This page is planned for one of our next phases, Insha Allah. 🤲
+      </p>
+    </div>
   );
 }
 
@@ -111,6 +135,7 @@ export default function App({ Component, pageProps }) {
   // For admin pages, wrap with Layout
   // Layout stays mounted, only Component changes → No more dancing! 🎉
   const activeMenu = getActiveMenu(router.pathname);
+  const isParked = isParkedPage(router.pathname);
 
   return (
     <>
@@ -118,7 +143,7 @@ export default function App({ Component, pageProps }) {
       {/* TODO: Add NotificationProvider here */}
       <ComingSoonProvider>
         <Layout activeMenu={activeMenu}>
-          <Component {...pageProps} />
+          {isParked ? <ParkedPageMessage /> : <Component {...pageProps} />}
         </Layout>
       </ComingSoonProvider>
     </>

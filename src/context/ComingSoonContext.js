@@ -14,8 +14,10 @@ const ComingSoonContext = createContext(null);
 export function ComingSoonProvider({ children }) {
   const [feature, setFeature] = useState(null);
 
-  const showComingSoon = useCallback((featureKey) => {
-    const config = COMING_SOON_FEATURES[featureKey];
+  const showComingSoon = useCallback((featureKeyOrConfig) => {
+    const config = typeof featureKeyOrConfig === 'string'
+      ? COMING_SOON_FEATURES[featureKeyOrConfig]
+      : featureKeyOrConfig;
     if (config) setFeature(config);
   }, []);
 

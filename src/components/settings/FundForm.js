@@ -144,6 +144,7 @@ export default function FundForm({ mode, fund = null, otherActiveCount = 0, acco
     if (form.tagline.length > TAGLINE_MAX) next.tagline = `Keep it to ${TAGLINE_MAX} characters.`;
     const colour = normaliseColour(form.colour);
     if (colour && !HEX.test(colour)) next.colour = 'Colour must be a hex value like #0ea5e9.';
+    if (code === 'zakat' && form.accountId === '') next.accountId = 'Choose the Zakat account. Zakat must not go to the default account.';
     return next;
   };
 
