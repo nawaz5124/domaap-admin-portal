@@ -14,7 +14,7 @@
 
 import { useState, useEffect } from 'react';
 import TwoStepForm from '@/components/auth/TwoStepForm';
-import { isLoginV2Enabled, login as loginV2, authenticate2fa, isMfaPending, fieldErrors } from '@/services/authV2';
+import { isLoginV2Enabled, login as loginV2, authenticate2fa, isMfaPending, fieldErrors, logoutV2 } from '@/services/authV2';
 import { useRouter } from 'next/router';
 import logger from '@/utils/logger';
 
@@ -85,7 +85,12 @@ export default function Login() {
       return;
     }
     try {
-      const { status, body } = await loginV2(identifier.trim(), password);
+      let { status, body } = await loginV2(identifier.trim(), password);
+      if (status === 409) {
+        // An old session is still alive → sign it out, then sign in as the person who just typed
+        await logoutV2();
+        ({ status, body } = await loginV2(identifier.trim(), password));
+      }
       if (status === 401 && isMfaPending(body)) {
         setStep('code');
       } else if (status === 200) {
