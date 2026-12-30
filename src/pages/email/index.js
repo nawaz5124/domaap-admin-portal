@@ -15,6 +15,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
 import { getEmailStats, getEmails, resendEmail } from '@/services/emailService';
 import PaginationBar from '@/components/common/PaginationBar';
+import PermissionButton from '@/components/common/PermissionButton';
 import styles from './email.module.css';
 
 export default function EmailCentrePage() {
@@ -193,19 +194,20 @@ export default function EmailCentrePage() {
       {/* ============ COMPOSE BAR ============ */}
       <div className={styles.composeBar}>
         {composeButtons.map((btn) => (
-          <button
+          <PermissionButton
+            action="sendEmail"
             key={btn.id}
             className={styles.composeBtn}
             style={{ background: btn.bg, color: btn.color }}
             onClick={() => handleCompose(btn.id)}
           >
             <span>{btn.icon}</span> {btn.label}
-          </button>
+          </PermissionButton>
         ))}
         <div className={styles.composeSpacer} />
-        <button className={styles.generateBtn} onClick={() => handleCompose('generate')}>
+        <PermissionButton action="sendEmail" className={styles.generateBtn} onClick={() => handleCompose('generate')}>
           <span>✨</span> Write Email
-        </button>
+        </PermissionButton>
       </div>
 
       {/* ============ ANALYTICS CARDS ============ */}
@@ -421,7 +423,8 @@ export default function EmailCentrePage() {
 
                         {/* Resend (for sent and failed) */}
                         {(email.rawStatus === 'sent' || email.rawStatus === 'failed') && (
-                          <button
+                          <PermissionButton
+                            action="sendEmail"
                             className={styles.actionBtn}
                             title="Resend email"
                             onClick={(e) => {
@@ -431,7 +434,7 @@ export default function EmailCentrePage() {
                             disabled={resending === email.id}
                           >
                             {resending === email.id ? '⏳' : '🔄'}
-                          </button>
+                          </PermissionButton>
                         )}
                       </div>
                     </td>
@@ -538,7 +541,8 @@ export default function EmailCentrePage() {
             {/* Modal Footer */}
             <div className={styles.modalFooter}>
               {(viewEmail.rawStatus === 'sent' || viewEmail.rawStatus === 'failed') && (
-                <button
+                <PermissionButton
+                  action="sendEmail"
                   className={styles.modalResendBtn}
                   onClick={() => {
                     handleResend(viewEmail.id);
@@ -546,7 +550,7 @@ export default function EmailCentrePage() {
                   }}
                 >
                   🔄 Resend
-                </button>
+                </PermissionButton>
               )}
               <button
                 className={styles.modalCloseFooterBtn}
