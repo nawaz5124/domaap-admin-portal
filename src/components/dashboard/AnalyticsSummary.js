@@ -84,7 +84,7 @@ function DonorBankSummary({ donorSummary }) {
         marginBottom: '20px',
         margin: '0 0 20px 0',
       }}>
-        📋 Donor Bank Summary
+        📋 Donors Summary
       </h3>
       
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>

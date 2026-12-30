@@ -189,7 +189,7 @@ export default function EmailCentrePage() {
     <div className={styles.pageContainer}>
 
       {/* ============ PAGE TITLE ============ */}
-      <h1 className={styles.pageTitle}>Email Centre</h1>
+      <h1 className={styles.pageTitle}>Communications</h1>
 
       {/* ============ COMPOSE BAR ============ */}
       <div className={styles.composeBar}>

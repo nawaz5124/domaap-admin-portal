@@ -122,7 +122,7 @@ export default function DonorProfile() {
             🔄 Retry
           </button>
           <button className="btn-back" onClick={() => router.push('/donor-bank')}>
-            ← Back to Donor Bank
+            ← Back to Donors
           </button>
         </div>
         <style jsx>{`
@@ -168,7 +168,7 @@ export default function DonorProfile() {
           <span className="error-icon">🔍</span>
           <span className="error-text">Donor not found</span>
           <button className="btn-back" onClick={() => router.push('/donor-bank')}>
-            ← Back to Donor Bank
+            ← Back to Donors
           </button>
         </div>
         <style jsx>{`
@@ -202,7 +202,7 @@ export default function DonorProfile() {
       <div className="page-header">
         <div className="header-left">
           <button onClick={() => router.push('/donor-bank')} className="btn-back">
-            ← Back to Donor Bank
+            ← Back to Donors
           </button>
           <h1 className="page-title">
             General Profile of {donor.fullName}

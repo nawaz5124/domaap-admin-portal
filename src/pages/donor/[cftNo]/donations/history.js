@@ -193,7 +193,7 @@ export default function DonationHistory() {
         <div className="error-container">
           <span className="error-text">❌ {error}</span>
           <button className="btn-retry" onClick={fetchDonationHistory}>🔄 Retry</button>
-          <button className="btn-back" onClick={() => router.push('/donor-bank')}>← Back to Donor Bank</button>
+          <button className="btn-back" onClick={() => router.push('/donor-bank')}>← Back to Donors</button>
         </div>
         <style jsx>{`
           .error-container {

@@ -177,7 +177,7 @@ export default function DonorBank() {
       }}>
         <div>
           <h1 style={{ fontSize: '28px', fontWeight: 'bold', color: '#1e3a5f', margin: 0 }}>
-            {'\uD83D\uDC65'} Donor Bank
+            {'\uD83D\uDC65'} Donors
           </h1>
           <span style={{ color: '#6b7280', fontSize: '14px' }}>
             {statsLoading ? '...' : `${stats.total.toLocaleString()} total donors`}

@@ -19,11 +19,11 @@ export default function Sidebar({ activeMenu, isOpen, isMobile, onNavigate, user
   // Menu items - Paths WITHOUT /admin (basePath handles it automatically)
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: '📊', path: '/dashboard' },
-    { id: 'donor-bank', label: 'Donor Bank', icon: '👥', path: '/donor-bank' },
-    { id: 'donation-book', label: 'Donation Book', icon: '📖', path: '/donation-book' },
+    { id: 'donor-bank', label: 'Donors', icon: '👥', path: '/donor-bank' },
+    { id: 'donation-book', label: 'Donations', icon: '📖', path: '/donation-book' },
     { id: 'donor-profile', label: 'Donor Profile', icon: '👤', path: '/donor-profile' },
     { id: 'reports', label: 'Reports', icon: '📋', path: '/reports' },
-    { id: 'email', label: 'Email', icon: '✉️', path: '/email' },
+    { id: 'email', label: 'Communications', icon: '✉️', path: '/email' },
     { id: 'community', label: 'Community', icon: '🐪', path: '/community', parked: true },
     { id: 'events', label: 'Events', icon: '🗓️', path: '/events', parked: true },
     { id: 'settings', label: 'Settings', icon: '⚙️', path: '/settings' },
