@@ -11,6 +11,7 @@ import { useRouter } from 'next/router';
 
 import { getDonorProfile, deleteDonor } from '../../../services/donorProfileService';
 import { useComingSoon } from '@/context/ComingSoonContext';
+import PermissionButton from '@/components/common/PermissionButton';
 
 export default function DonorProfile() {
   const router = useRouter();
@@ -268,21 +269,21 @@ export default function DonorProfile() {
           <div className="actions-card">
             <h3 className="card-title">⚡ Quick Actions</h3>
 
-            <button className="action-btn yellow" onClick={() => showComingSoon({ title: 'Send Email', icon: '✉️' })}>
+            <PermissionButton action="sendEmail" className="action-btn yellow" onClick={() => showComingSoon({ title: 'Send Email', icon: '✉️' })}>
               <span>✉️</span> Send E-Mail
-            </button>
-            <button className="action-btn yellow" onClick={() => router.push(`/donor/${donor.cftNo}/edit`)}>
+            </PermissionButton>
+            <PermissionButton action="updateDonor" className="action-btn yellow" onClick={() => router.push(`/donor/${donor.cftNo}/edit`)}>
               <span>✏️</span> Edit Profile
-            </button>
+            </PermissionButton>
             <button className="action-btn green" onClick={() => showComingSoon({ title: 'Generate Receipt', icon: '🧾' })}>
               <span>🧾</span> Generate Receipt
             </button>
             <button className="action-btn blue" onClick={() => router.push(`/donor/${donor.cftNo}/donations/history`)}>
               <span>📊</span> Donation History
             </button>
-            <button className="action-btn red" onClick={handleDeleteDonor} disabled={deleteLoading}>
+            <PermissionButton action="deleteDonor" className="action-btn red" onClick={handleDeleteDonor} disabled={deleteLoading}>
               <span>{deleteLoading ? '⏳' : '🗑️'}</span> {deleteLoading ? 'Deleting...' : 'Delete Donor'}
-            </button>
+            </PermissionButton>
           </div>
 
           {/* Donor Status */}
@@ -318,9 +319,9 @@ export default function DonorProfile() {
             <div className="alert-card">
               <div className="alert-title">⚠️ Alert: Incomplete Profile</div>
               <div className="alert-text">Missing: {missingConsents.join(', ')}</div>
-              <button className="complete-btn" onClick={() => router.push(`/donor/${donor.cftNo}/edit`)}>
+              <PermissionButton action="updateDonor" className="complete-btn" onClick={() => router.push(`/donor/${donor.cftNo}/edit`)}>
                 Complete Now →
-              </button>
+              </PermissionButton>
             </div>
           )}
         </div>
@@ -486,7 +487,7 @@ export default function DonorProfile() {
           margin-bottom: 16px;
         }
         
-        .action-btn {
+        .actions-card :global(.action-btn) {
           display: flex;
           align-items: center;
           gap: 10px;
@@ -501,15 +502,15 @@ export default function DonorProfile() {
           text-align: left;
         }
         
-        .action-btn:disabled {
+        .actions-card :global(.action-btn:disabled) {
           opacity: 0.6;
           cursor: not-allowed;
         }
         
-        .action-btn.yellow { background-color: #fef3c7; color: #92400e; }
-        .action-btn.green { background-color: #d1fae5; color: #065f46; }
-        .action-btn.blue { background-color: #dbeafe; color: #1e40af; }
-        .action-btn.red { background-color: #fef2f2; color: #991b1b; }
+        .actions-card :global(.action-btn.yellow) { background-color: #fef3c7; color: #92400e; }
+        .actions-card :global(.action-btn.green) { background-color: #d1fae5; color: #065f46; }
+        .actions-card :global(.action-btn.blue) { background-color: #dbeafe; color: #1e40af; }
+        .actions-card :global(.action-btn.red) { background-color: #fef2f2; color: #991b1b; }
         
         .status-card {
           background-color: white;
@@ -590,7 +591,7 @@ export default function DonorProfile() {
           margin-bottom: 12px;
         }
         
-        .complete-btn {
+        .alert-card :global(.complete-btn) {
           background-color: #ef4444;
           color: white;
           border: none;
