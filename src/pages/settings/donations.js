@@ -16,6 +16,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
 import { getAllFunds } from '@/services/fundService';
 import FundForm from '@/components/settings/FundForm';
+import PermissionButton from '@/components/common/PermissionButton';
 import { getPaymentAccounts } from '@/services/paymentService';
 
 const COLUMNS = 'minmax(0, 1fr) 150px 110px 190px 110px 130px 80px';
@@ -199,13 +200,14 @@ export default function DonationSettings() {
             <h2 style={styles.sectionTitle}>Donation Types</h2>
             <p style={styles.sectionHint}>These appear on the donation form, in the order shown</p>
           </div>
-          <button
+          <PermissionButton
+            action="manageFunds"
             style={{ ...styles.addBtn, ...(!canEdit || formOpen ? styles.disabled : {}) }}
             disabled={!canEdit || formOpen}
             onClick={openAdd}
           >
             + Add donation type
-          </button>
+          </PermissionButton>
         </div>
 
         {source === 'fallback' && (
@@ -277,13 +279,14 @@ export default function DonationSettings() {
               <span style={styles.num}>{(fund.donationCount ?? 0).toLocaleString('en-GB')}</span>
               <span style={styles.muted}>{formatDate(fund.createdAt)}</span>
               <span style={{ textAlign: 'right' }}>
-                                <button
+                                <PermissionButton
+                  action="manageFunds"
                   style={{ ...styles.editBtn, ...(!canEdit || formOpen ? styles.disabled : {}) }}
                   disabled={!canEdit || formOpen}
                   onClick={() => openEdit(fund.id)}
                 >
                   Edit
-                </button>
+                </PermissionButton>
               </span>
             </div>
             {editingId === fund.id && (

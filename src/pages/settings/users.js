@@ -11,6 +11,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
 import { getAllUsers, createUser, ROLES, roleLabel } from '@/services/userService';
 import { isLoginV2Enabled } from '@/services/authV2';
+import PermissionButton from '@/components/common/PermissionButton';
 
 const COLUMNS = 'minmax(0, 1fr) 220px 100px 110px 130px';
 
@@ -224,13 +225,14 @@ export default function UserSettings() {
             <h2 style={styles.sectionTitle}>Admin Users</h2>
             <p style={styles.sectionHint}>Owners can add users. New users sign in with a temporary password and set up two-step on first login.</p>
           </div>
-          <button
+          <PermissionButton
+            action="manageUsers"
             style={{ ...styles.addBtn, ...(adding || isLoading ? styles.disabled : {}) }}
             disabled={adding || isLoading}
             onClick={openAdd}
           >
             + Add user
-          </button>
+          </PermissionButton>
         </div>
 
         {adding && (
