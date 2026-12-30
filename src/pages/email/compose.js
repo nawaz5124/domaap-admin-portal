@@ -525,7 +525,7 @@ export default function ComposeEmailPage() {
       {/* ============ HEADER ============ */}
       <div className={styles.header}>
         <button className={styles.backBtn} onClick={() => router.push('/email')}>
-          ← Back to Email Centre
+          ← Back to Communications
         </button>
         <h1 className={styles.pageTitle}>✉️ Compose Email</h1>
       </div>
@@ -1017,7 +1017,7 @@ export default function ComposeEmailPage() {
               {sendResult.success ? (
                 <>
                   <span>✅ {sendResult.message}</span>
-                  <span className={styles.resultSubtext}>Redirecting to Email Centre...</span>
+                  <span className={styles.resultSubtext}>Redirecting to Communications...</span>
                 </>
               ) : (
                 <span>❌ {sendResult.error || 'Failed to send email'}</span>
@@ -1038,7 +1038,7 @@ export default function ComposeEmailPage() {
                     ✅ Group email sent — {groupSendResult.sent} delivered
                     {groupSendResult.failed > 0 && `, ${groupSendResult.failed} failed`}
                   </span>
-                  <span className={styles.resultSubtext}>Redirecting to Email Centre...</span>
+                  <span className={styles.resultSubtext}>Redirecting to Communications...</span>
                 </>
               ) : (
                 <span>❌ {groupSendResult.error || 'Failed to send group email'}</span>

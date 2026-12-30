@@ -152,7 +152,7 @@ export default function DonationBook() {
       placeholder: 'All Frequencies',
       options: [
         { value: 'one_off', label: 'One-off' },
-        { value: 'recurring', label: 'Recurring (DD)' },
+        { value: 'recurring', label: 'Recurring' },
       ],
     },
   ];
@@ -204,7 +204,7 @@ export default function DonationBook() {
       {/* Header */}
       <div className={styles.pageHeader}>
         <div className={styles.headerLeft}>
-          <h1 className={styles.pageTitle}>{'\uD83D\uDCD6'} Donation Book</h1>
+          <h1 className={styles.pageTitle}>{'\uD83D\uDCD6'} Donations</h1>
           <span className={styles.pageSubtitle}>
             {statsLoading ? '...' : `${formatNumber(stats.totalTransactions)} transactions this year`}
           </span>
