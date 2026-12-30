@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/router';
 
 import { createDonor } from '../../services/donorProfileService';
+import PermissionButton from '@/components/common/PermissionButton';
 
 export default function AddNewDonor() {
   const router = useRouter();
@@ -284,9 +285,9 @@ export default function AddNewDonor() {
             <button type="button" onClick={() => router.push('/donor-bank')} className="btn-secondary">
               Cancel
             </button>
-            <button type="submit" className="btn-primary" disabled={isSubmitting}>
+            <PermissionButton action="createDonor" type="submit" className="btn-primary" disabled={isSubmitting}>
               {isSubmitting ? '⏳ Creating...' : '✅ Create Donor'}
-            </button>
+            </PermissionButton>
           </div>
         </div>
       </form>
@@ -474,7 +475,7 @@ export default function AddNewDonor() {
           cursor: pointer;
         }
         
-        .btn-primary {
+        .form-footer :global(.btn-primary) {
           padding: 12px 32px;
           border-radius: 8px;
           border: none;
@@ -488,7 +489,7 @@ export default function AddNewDonor() {
           gap: 8px;
         }
         
-        .btn-primary:disabled {
+        .form-footer :global(.btn-primary:disabled) {
           background-color: #9ca3af;
           cursor: not-allowed;
         }
