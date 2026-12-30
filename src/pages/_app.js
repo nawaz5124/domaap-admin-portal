@@ -45,6 +45,7 @@ const routeToMenu = {
   '/email': 'email',
   '/community': 'community',
   '/events': 'events',
+  '/settings/users': 'team-access',
   '/settings': 'settings',
 };
 

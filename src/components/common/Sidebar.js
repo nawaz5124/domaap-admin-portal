@@ -8,12 +8,13 @@
 // ===================================================================
 
 import Link from 'next/link';
-import { useRouter } from 'next/router';
+import { isLoginV2Enabled } from '@/services/authV2';
+import { canDo } from '@/utils/permissions';
 import { useComingSoon } from '@/context/ComingSoonContext';
 import { roleLabel } from '@/services/userService';
 
 export default function Sidebar({ activeMenu, isOpen, isMobile, onNavigate, user, onLogout }) {
-  const router = useRouter();
+  const canSeeTeamAccess = isLoginV2Enabled() && canDo(user?.role, 'manageUsers');
   const { showComingSoon } = useComingSoon();
 
   // Menu items - Paths WITHOUT /admin (basePath handles it automatically)
@@ -26,8 +27,9 @@ export default function Sidebar({ activeMenu, isOpen, isMobile, onNavigate, user
     { id: 'email', label: 'Communications', icon: '✉️', path: '/email' },
     { id: 'community', label: 'Community', icon: '🐪', path: '/community', parked: true },
     { id: 'events', label: 'Events', icon: '🗓️', path: '/events', parked: true },
+    { id: 'team-access', label: 'Team & Access', icon: '🔐', path: '/settings/users', hidden: !canSeeTeamAccess },
     { id: 'settings', label: 'Settings', icon: '⚙️', path: '/settings' },
-  ];
+  ].filter((item) => !item.hidden);
 
   // Handle click for mobile close
   const handleClick = () => {
@@ -78,17 +80,7 @@ export default function Sidebar({ activeMenu, isOpen, isMobile, onNavigate, user
   const getRoleLabel = () => roleLabel(user?.role);
 
   // Check if menu item is active (including sub-routes)
-  const isActive = (itemId, itemPath) => {
-    // Exact match for activeMenu prop
-    if (activeMenu === itemId) return true;
-    
-    // Check current route for sub-pages
-    if (itemPath !== '/dashboard' && router.pathname.startsWith(itemPath)) {
-      return true;
-    }
-    
-    return false;
-  };
+  const isActive = (itemId) => activeMenu === itemId;
 
   return (
     <aside 
@@ -140,7 +132,7 @@ export default function Sidebar({ activeMenu, isOpen, isMobile, onNavigate, user
       {/* ============================================ */}
       <nav style={{ flex: 1, overflowY: 'auto' }}>
         {menuItems.map((item) => {
-          const active = isActive(item.id, item.path);
+          const active = isActive(item.id);
           
           return (
             <Link
