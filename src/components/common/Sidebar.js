@@ -22,7 +22,6 @@ export default function Sidebar({ activeMenu, isOpen, isMobile, onNavigate, user
     { id: 'dashboard', label: 'Dashboard', icon: '📊', path: '/dashboard' },
     { id: 'donor-bank', label: 'Donors', icon: '👥', path: '/donor-bank' },
     { id: 'donation-book', label: 'Donations', icon: '📖', path: '/donation-book' },
-    { id: 'donor-profile', label: 'Donor Profile', icon: '👤', path: '/donor-profile' },
     { id: 'reports', label: 'Reports', icon: '📋', path: '/reports' },
     { id: 'email', label: 'Communications', icon: '✉️', path: '/email' },
     { id: 'community', label: 'Community', icon: '🐪', path: '/community', parked: true },
