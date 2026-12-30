@@ -12,6 +12,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import AccountForm from '@/components/settings/payments/AccountForm';
+import PermissionButton from '@/components/common/PermissionButton';
 import { getPaymentConfig } from '@/services/paymentService';
 
 const PROVIDER_LABEL = { stripe: 'Stripe', gocardless: 'GoCardless', sumup: 'SumUp' };
@@ -216,9 +217,9 @@ export default function PaymentSettings() {
             <h2 style={styles.sectionTitle}>Connected accounts</h2>
             <p style={styles.sectionHint}>The pots donations are paid into. Funds point at one of these.</p>
           </div>
-          <button style={{ ...styles.addBtn, ...(formOpen || !canEdit ? styles.disabled : {}) }} disabled={formOpen || !canEdit} title={!canEdit ? 'No accounts loaded yet' : undefined} onClick={openAdd}>
+          <PermissionButton action="managePaymentAccounts" style={{ ...styles.addBtn, ...(formOpen || !canEdit ? styles.disabled : {}) }} disabled={formOpen || !canEdit} title={!canEdit ? 'No accounts loaded yet' : undefined} onClick={openAdd}>
             + Add account
-          </button>
+          </PermissionButton>
         </div>
 
         {adding && (
@@ -251,7 +252,7 @@ export default function PaymentSettings() {
               </span>
             </span>
             <span style={{ textAlign: 'right' }}>
-              <button style={{ ...styles.editBtn, ...(formOpen || a.id === null ? styles.disabled : {}) }} disabled={formOpen || a.id === null} title={a.id === null ? 'No accounts loaded yet' : undefined} onClick={() => openEdit(a.id)}>Edit</button>
+              <PermissionButton action="managePaymentAccounts" style={{ ...styles.editBtn, ...(formOpen || a.id === null ? styles.disabled : {}) }} disabled={formOpen || a.id === null} title={a.id === null ? 'No accounts loaded yet' : undefined} onClick={() => openEdit(a.id)}>Edit</PermissionButton>
             </span>
           </div>
           {editingId !== null && editingId === a.id && (

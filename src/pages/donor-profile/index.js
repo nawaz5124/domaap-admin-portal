@@ -24,6 +24,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
 import DonorSearchCards from '../../components/common/DonorSearchCards';
 import PaginationBar from '../../components/common/PaginationBar';
+import PermissionButton from '@/components/common/PermissionButton';
 import { getDonorStats, getDonorList } from '../../services/donorService';
 import { getDonorProfile, getDonorDonations, formatCurrency } from '../../services/donorProfileService';
 import styles from './donor-profile.module.css';
@@ -297,9 +298,9 @@ export default function DonorProfileSearch() {
             </span>
           </div>
         </div>
-        <button onClick={() => router.push('/donor/new')} className={styles.btnAdd}>
+        <PermissionButton action="createDonor" onClick={() => router.push('/donor/new')} className={styles.btnAdd}>
           <span>+</span> <span className={styles.btnAddText}>Add New Donor</span>
-        </button>
+        </PermissionButton>
       </div>
 
       {/* ============================================= */}

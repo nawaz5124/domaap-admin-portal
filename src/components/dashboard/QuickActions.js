@@ -8,6 +8,7 @@
 // ===================================================================
 
 import { useDashboard } from './DashboardContext';
+import PermissionButton from '@/components/common/PermissionButton';
 
 // ===================================================================
 // QUICK ACTIONS CONFIGURATION
@@ -20,6 +21,7 @@ const getQuickActionsConfig = (alertCount = 0) => [
     bgColor: '#f0fdf4',
     borderColor: '#bbf7d0',
     href: '/portal/donor/new',
+    permission: 'createDonor',
   },
   {
     label: 'Send Email',
@@ -28,6 +30,7 @@ const getQuickActionsConfig = (alertCount = 0) => [
     bgColor: '#eff6ff',
     borderColor: '#bfdbfe',
     href: '/portal/email',
+    permission: 'sendEmail',
   },
   {
     label: 'Generate Report',
@@ -155,8 +158,12 @@ function ActionButton({ action }) {
     e.currentTarget.style.boxShadow = 'none';
   };
   
+  // Only buttons with a permission need the role check
+  const ButtonType = action.permission ? PermissionButton : 'button';
+
   return (
-    <button
+    <ButtonType
+      action={action.permission}
       onClick={() => window.location.href = action.href}
       onMouseOver={handleMouseOver}
       onMouseOut={handleMouseOut}
@@ -178,7 +185,7 @@ function ActionButton({ action }) {
     >
       <span>{action.icon}</span>
       <span>{action.label}</span>
-    </button>
+    </ButtonType>
   );
 }
 

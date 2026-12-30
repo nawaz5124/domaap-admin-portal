@@ -12,6 +12,7 @@
 import { useState } from 'react';
 import styles from './Reports.module.css';
 import PaginationBar from '../../components/common/PaginationBar';
+import PermissionButton from '@/components/common/PermissionButton';
 import {
   getReportPreview,
   downloadReport,
@@ -743,28 +744,31 @@ export default function Reports() {
 
               {/* Download Buttons */}
               <div className={styles.downloadRow}>
-                <button
+                <PermissionButton
+                  action="downloadReports"
                   className={`${styles.downloadBtn} ${styles.btnPdf}`}
                   onClick={() => handleDownload('pdf')}
                   disabled={downloading === 'pdf'}
                 >
                   {downloading === 'pdf' ? '⏳ Generating...' : '📄 Download PDF'}
-                </button>
-                <button
+                </PermissionButton>
+                <PermissionButton
+                  action="downloadReports"
                   className={`${styles.downloadBtn} ${styles.btnCsv}`}
                   onClick={() => handleDownload('csv')}
                   disabled={downloading === 'csv'}
                 >
                   {downloading === 'csv' ? '⏳ Downloading...' : '📊 Download CSV'}
-                </button>
+                </PermissionButton>
                 {config.showHmrc && (
-                  <button
+                  <PermissionButton
+                    action="downloadReports"
                     className={`${styles.downloadBtn} ${styles.btnHmrc}`}
                     onClick={() => handleDownload('hmrc')}
                     disabled={downloading === 'hmrc'}
                   >
                     {downloading === 'hmrc' ? '⏳ Downloading...' : '🏛️ HMRC Format'}
-                  </button>
+                  </PermissionButton>
                 )}
               </div>
               {config.showHmrc && (

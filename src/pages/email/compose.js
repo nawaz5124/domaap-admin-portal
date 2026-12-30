@@ -28,6 +28,7 @@ import {
   sendGroupEmail,
 } from '@/services/emailService';
 import logger from '@/utils/logger';
+import PermissionButton from '@/components/common/PermissionButton';
 import styles from './compose.module.css';
 
 // ============================================================
@@ -974,13 +975,14 @@ export default function ComposeEmailPage() {
                 >
                   {loadingPreview ? '⏳ Rendering...' : '👁 Preview'}
                 </button>
-                <button
+                <PermissionButton
+                  action="sendEmail"
                   className={styles.sendBtn}
                   onClick={handleSend}
                   disabled={!canSend || sending}
                 >
                   {sending ? '⏳ Sending...' : '📤 Send Email'}
-                </button>
+                </PermissionButton>
               </>
             ) : (
               <>
@@ -991,7 +993,8 @@ export default function ComposeEmailPage() {
                 >
                   {loadingPreview ? '⏳ Rendering...' : '👁 Preview'}
                 </button>
-                <button
+                <PermissionButton
+                  action="sendEmail"
                   className={styles.sendGroupBtn}
                   onClick={handleGroupSend}
                   disabled={!canGroupSend || sendingGroup}
@@ -999,7 +1002,7 @@ export default function ComposeEmailPage() {
                   {sendingGroup
                     ? '⏳ Sending...'
                     : `📤 Send to ${groupCount || 0} Donor${groupCount !== 1 ? 's' : ''}`}
-                </button>
+                </PermissionButton>
               </>
             )}
           </div>

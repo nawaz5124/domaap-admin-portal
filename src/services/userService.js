@@ -15,7 +15,7 @@ import logger from '@/utils/logger';
 
 export const ROLES = [
   { value: 'owner',  label: 'Owner',  hint: 'Full access, including users and settings' },
-  { value: 'admin',  label: 'Admin',  hint: 'Day-to-day changes (same as Viewer until roles are wired)' },
+  { value: 'admin',  label: 'Admin',  hint: 'Add and update donors, and send emails' },
   { value: 'viewer', label: 'Viewer', hint: 'Read-only' },
 ];
 
