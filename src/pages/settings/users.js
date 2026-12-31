@@ -9,11 +9,12 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
-import { getAllUsers, createUser, ROLES, roleLabel } from '@/services/userService';
+import { getAllUsers, createUser, updateUser, ROLES, roleLabel } from '@/services/userService';
 import { isLoginV2Enabled } from '@/services/authV2';
 import PermissionButton from '@/components/common/PermissionButton';
+import { useCurrentUser, usePermission } from '@/context/CurrentUserContext';
 
-const COLUMNS = 'minmax(0, 1fr) 220px 100px 110px 130px';
+const COLUMNS = 'minmax(0, 1fr) 220px 120px 110px 130px 120px';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -28,6 +29,11 @@ const EMPTY_FORM = { username: '', email: '', firstName: '', lastName: '', role:
 
 export default function UserSettings() {
   const router = useRouter();
+  const currentUser = useCurrentUser();
+  const isOwnRow = (user) => user.id === currentUser?.id;
+  const canManageUsers = usePermission('manageUsers');
+  const canChangeUser = (user) => canManageUsers && !isOwnRow(user);
+  const [pendingChange, setPendingChange] = useState(null);   // { user, role }: picked, not saved yet
   const [users, setUsers] = useState([]);
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -67,7 +73,34 @@ export default function UserSettings() {
   if (!isLoginV2Enabled()) return null;
 
   const openAdd = () => { setForm(EMPTY_FORM); setFieldErrors({}); setFormError(null); setCreated(null); setAdding(true); };
+
   const closeForm = () => { setAdding(false); setFieldErrors({}); setFormError(null); };
+
+  const closeConfirm = () => { setPendingChange(null); setFormError(null); };
+
+  const handleConfirm = async () => {
+    const { user, role, isActive } = pendingChange;
+    setSaving(true);
+    setFormError(null);
+    const result = await updateUser(user.id, { role, isActive });
+    setSaving(false);
+    if (!result.success) {
+      setFormError(result.error);
+      return;
+    }
+    setUsers((previousUsers) => previousUsers.map((row) => (row.id === user.id ? result.data : row)));
+    setPendingChange(null);
+    setToast(`${user.username} updated`);
+  };
+
+  let confirmText = '';
+  if (pendingChange?.role) {
+    confirmText = `Change ${pendingChange.user.username} from ${roleLabel(pendingChange.user.role)} to ${roleLabel(pendingChange.role)}?`;
+  } else if (pendingChange?.isActive) {
+    confirmText = `Reactivate ${pendingChange.user.username}? They will be able to sign in again.`;
+  } else if (pendingChange) {
+    confirmText = `Deactivate ${pendingChange.user.username}? They will be signed out everywhere and cannot sign in. Nothing is deleted.`;
+  }
   const setField = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const handleSubmit = async (e) => {
@@ -297,7 +330,7 @@ export default function UserSettings() {
         )}
 
         <div style={styles.tableHead}>
-          <span>User</span><span>Email</span><span>Role</span><span>Two-step</span><span>Last login</span>
+          <span>User</span><span>Email</span><span>Role</span><span>Two-step</span><span>Last login</span><span>Actions</span>
         </div>
 
         {isLoading ? (
@@ -321,22 +354,63 @@ export default function UserSettings() {
               <div style={styles.nameCell}>
                 <span style={styles.avatar(u.role)}>{(u.fullName || u.username).charAt(0).toUpperCase()}</span>
                 <div style={styles.nameBlock}>
-                  <p style={styles.name(u.isActive)}>{u.fullName}</p>
+                  <p style={styles.name(u.isActive)}>{u.fullName}{isOwnRow(u) && ' (you)'}</p>
                   <p style={styles.sub}>@{u.username}{!u.isActive && ' · inactive'}</p>
                 </div>
               </div>
               <span style={{ ...styles.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.email}</span>
+              {canChangeUser(u) ? (
+                <select
+                  style={{ ...styles.input, fontSize: '13px', padding: '6px 8px', width: '100%' }}
+                  aria-label={`Role for ${u.username}`}
+                  value={u.role || ''}
+                  onChange={(event) => setPendingChange({ user: u, role: event.target.value })}
+                >
+                  {!u.role && <option value="" disabled>No role</option>}
+                  {ROLES.map((roleOption) => (
+                    <option key={roleOption.value} value={roleOption.value}>{roleOption.label}</option>
+                  ))}
+                </select>
+              ) : (
               <span style={styles.badge(true, u.role === 'owner' ? '#eff6ff' : u.role === 'admin' ? '#f5f3ff' : '#f3f4f6', u.role === 'owner' ? '#1e3a5f' : u.role === 'admin' ? '#6d28d9' : '#6b7280')}>
                 {roleLabel(u.role)}
               </span>
+              )}
               <span style={styles.badge(u.hasTwoStep, '#f0fdf4', '#166534')}>{u.hasTwoStep ? 'Enrolled' : 'Not set up'}</span>
               <span style={styles.muted}>{formatDate(u.lastLogin)}</span>
+              {canChangeUser(u) ? (
+                <button
+                  type="button"
+                  style={{ ...styles.retryBtn, justifySelf: 'start', color: u.isActive ? '#b91c1c' : '#166534' }}
+                  onClick={() => setPendingChange({ user: u, isActive: !u.isActive })}
+                >
+                  {u.isActive ? 'Deactivate' : 'Reactivate'}
+                </button>
+              ) : (
+                <span style={styles.muted}>{isOwnRow(u) ? 'Locked' : '—'}</span>
+              )}
             </div>
           ))
         )}
       </section>
 
       {toast && <div style={styles.toast}>{toast}</div>}
+
+      {pendingChange && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 40, backgroundColor: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div role="dialog" aria-modal="true" aria-label="Confirm change" style={{ backgroundColor: 'white', borderRadius: '16px', padding: '24px', width: '420px', maxWidth: '90%' }}>
+            <h2 style={styles.sectionTitle}>Are you sure?</h2>
+            <p style={{ ...styles.sectionHint, fontSize: '14px' }}>{confirmText}</p>
+            <div style={styles.formFoot}>
+              {formError && <span style={styles.formErr}>{formError}</span>}
+              <button type="button" style={styles.cancelBtn} onClick={closeConfirm} disabled={saving}>Cancel</button>
+              <button type="button" style={{ ...styles.addBtn, ...(saving ? styles.disabled : {}) }} onClick={handleConfirm} disabled={saving}>
+                {saving ? 'Saving…' : 'Yes, confirm'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
