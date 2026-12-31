@@ -12,8 +12,9 @@ import { useRouter } from 'next/router';
 import { getAllUsers, createUser, ROLES, roleLabel } from '@/services/userService';
 import { isLoginV2Enabled } from '@/services/authV2';
 import PermissionButton from '@/components/common/PermissionButton';
+import { useCurrentUser } from '@/context/CurrentUserContext';
 
-const COLUMNS = 'minmax(0, 1fr) 220px 100px 110px 130px';
+const COLUMNS = 'minmax(0, 1fr) 220px 120px 110px 130px 120px';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -28,6 +29,8 @@ const EMPTY_FORM = { username: '', email: '', firstName: '', lastName: '', role:
 
 export default function UserSettings() {
   const router = useRouter();
+  const currentUser = useCurrentUser();
+  const isOwnRow = (user) => user.id === currentUser?.id;
   const [users, setUsers] = useState([]);
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -297,7 +300,7 @@ export default function UserSettings() {
         )}
 
         <div style={styles.tableHead}>
-          <span>User</span><span>Email</span><span>Role</span><span>Two-step</span><span>Last login</span>
+          <span>User</span><span>Email</span><span>Role</span><span>Two-step</span><span>Last login</span><span>Actions</span>
         </div>
 
         {isLoading ? (
@@ -321,7 +324,7 @@ export default function UserSettings() {
               <div style={styles.nameCell}>
                 <span style={styles.avatar(u.role)}>{(u.fullName || u.username).charAt(0).toUpperCase()}</span>
                 <div style={styles.nameBlock}>
-                  <p style={styles.name(u.isActive)}>{u.fullName}</p>
+                  <p style={styles.name(u.isActive)}>{u.fullName}{isOwnRow(u) && ' (you)'}</p>
                   <p style={styles.sub}>@{u.username}{!u.isActive && ' · inactive'}</p>
                 </div>
               </div>
@@ -331,6 +334,7 @@ export default function UserSettings() {
               </span>
               <span style={styles.badge(u.hasTwoStep, '#f0fdf4', '#166534')}>{u.hasTwoStep ? 'Enrolled' : 'Not set up'}</span>
               <span style={styles.muted}>{formatDate(u.lastLogin)}</span>
+              <span style={styles.muted}>{isOwnRow(u) ? 'Locked' : '—'}</span>
             </div>
           ))
         )}

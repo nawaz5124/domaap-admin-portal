@@ -88,5 +88,18 @@ export async function createUser(form) {
   }
 }
 
-const userService = { getAllUsers, createUser, ROLES, roleLabel };
+// Change a user's role, or deactivate / reactivate them. Owner only.
+// Send only what is changing: { role } or { isActive }.
+export async function updateUser(userId, { role, isActive }) {
+  try {
+    const requestBody = { role, is_active: isActive };
+    const response = await api.put(`/admin/users/${userId}/`, requestBody);
+    return { success: true, data: mapApiUser(response.user) };
+  } catch (error) {
+    logger.error('[USERS] updateUser failed', error.message);
+    return failure(error, 'Could not update the user');
+  }
+}
+
+const userService = { getAllUsers, createUser, updateUser, ROLES, roleLabel };
 export default userService;
