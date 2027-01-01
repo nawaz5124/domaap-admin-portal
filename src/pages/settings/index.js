@@ -36,7 +36,7 @@ export default function Settings() {
       description: 'Admin users, roles, and permissions',
       status: 'available',
       color: '#8b5cf6',
-      items: ['Admin Users — live', 'Roles & Permissions — next phase', 'Invite User — next phase', 'Access Logs — next phase']
+      items: ['Admin Users — live', 'Roles & Permissions — live', 'Invite User — next phase', 'Access Logs — next phase']
     },
     {
       id: 'payments',
@@ -91,6 +91,15 @@ export default function Settings() {
       status: 'available',
       color: '#6b7280',
       items: ['Version Info', 'Support Contact', 'Documentation', 'Changelog']
+    },
+    {
+      id: 'security',
+      icon: '🔒',
+      title: 'Security',
+      description: 'Your sign-in and protection',
+      status: 'available',
+      color: '#0f766e',
+      items: ['Two-step Sign-in — live', 'Recovery Codes — live', 'Change Password — next phase', 'Active Sessions — next phase']
     }
   ];
 
@@ -353,7 +362,7 @@ export default function Settings() {
       {/* Settings Grid */}
       <div style={styles.grid}>
                 {sections
-          .filter(section => section.id !== 'users' || isLoginV2Enabled())
+          .filter(section => !['users', 'security'].includes(section.id) || isLoginV2Enabled())
           .map(section => (
           <div
             key={section.id}
@@ -365,6 +374,10 @@ export default function Settings() {
               }
               if (section.id === 'users') {
                 router.push('/settings/users');
+                return;
+              }
+              if (section.id === 'security') {
+                router.push('/settings/security');
                 return;
               }
               if (section.id === 'payments') {
