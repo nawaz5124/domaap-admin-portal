@@ -1044,3 +1044,44 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-gray-400);
 }
+
+/* ===================================================================
+   SETTINGS PAGES: PHONE AND SMALL SCREEN LAYOUT
+   !important is needed because these pages use inline styles,
+   and inline styles normally win over a stylesheet.
+   =================================================================== */
+
+/* Tables: below 1280px the columns do not fit, so each row becomes a card */
+@media (max-width: 1279px) {
+  .settings-table-head {
+    display: none !important;
+  }
+
+  .settings-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .settings-row > [data-label] {
+    display: flex !important;
+    align-items: center;
+    text-align: left !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  .settings-row > [data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 100px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+  }
+}
+
+/* Forms and tiles: one column on phones */
+@media (max-width: 767px) {
+  .settings-one-column {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
