@@ -155,7 +155,7 @@ export default function AccountForm({ mode, account = null, otherDefaultExists =
 
   return (
     <div style={s.wrap}>
-      <div style={s.grid}>
+      <div className="settings-one-column" style={s.grid}>
         <div style={s.field}>
           <div style={s.labelRow}>
             <span style={s.label}>Label <span style={s.req}>*</span></span>

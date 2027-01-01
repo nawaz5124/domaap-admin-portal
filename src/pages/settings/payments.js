@@ -188,7 +188,7 @@ export default function PaymentSettings() {
           </div>
           <span style={styles.pill('#f3f4f6', '#4b5563')}>Read-only</span>
         </div>
-        <div style={styles.tiles}>
+        <div className="settings-one-column" style={styles.tiles}>
           <div style={styles.tile}>
             <p style={styles.tileKey}>Mode</p>
             <p style={styles.tileVal(platform.mode === 'LIVE' ? '#166534' : '#92400e')}>{platform.mode}</p>
@@ -226,7 +226,7 @@ export default function PaymentSettings() {
           <AccountForm mode="add" otherDefaultExists={accounts.some((a) => a.isDefault)} onSaved={handleSaved} onCancel={closeForm} />
         )}
 
-        <div style={styles.tableHead}>
+        <div className="settings-table-head" style={styles.tableHead}>
           <span>Label</span>
           <span>Provider</span>
           <span>Account ID</span>
@@ -239,14 +239,14 @@ export default function PaymentSettings() {
 
         {accounts.map((a) => (
           <div key={a.accountIdMasked}>
-          <div style={styles.row(a.isActive)}>
+          <div className="settings-row" style={styles.row(a.isActive)}>
             <p style={styles.name(a.isActive)}>{a.label}</p>
-            <span><span style={styles.badge('#eef2ff', '#3730a3')}>{a.providerLabel}</span></span>
-            <span><span style={styles.code}>{a.accountIdMasked}</span></span>
-            <span style={a.statusOk ? styles.ok : styles.muted}>{a.status}</span>
-            <span style={styles.muted}>{a.funds.length ? `${a.funds.length} · ${a.funds.join(', ')}` : '0'}</span>
-            <span>{a.isDefault ? <span style={styles.badge('#fef3c7', '#92400e')}>Default</span> : <span style={styles.muted}>—</span>}</span>
-            <span>
+            <span data-label="Provider"><span style={styles.badge('#eef2ff', '#3730a3')}>{a.providerLabel}</span></span>
+            <span data-label="Account ID"><span style={styles.code}>{a.accountIdMasked}</span></span>
+            <span data-label="Status" style={a.statusOk ? styles.ok : styles.muted}>{a.status}</span>
+            <span data-label="Funds" style={styles.muted}>{a.funds.length ? `${a.funds.length} · ${a.funds.join(', ')}` : '0'}</span>
+            <span data-label="Default">{a.isDefault ? <span style={styles.badge('#fef3c7', '#92400e')}>Default</span> : <span style={styles.muted}>—</span>}</span>
+            <span data-label="Active">
               <span style={a.isActive ? styles.badge('#f0fdf4', '#166534') : styles.badge('#f3f4f6', '#6b7280')}>
                 {a.isActive ? '● Active' : '○ Inactive'}
               </span>
@@ -275,7 +275,7 @@ export default function PaymentSettings() {
           </div>
           <span style={styles.muted}>Read-only</span>
         </div>
-        <div style={styles.tiles3}>
+        <div className="settings-one-column" style={styles.tiles3}>
           <div style={styles.tile}>
             <p style={styles.tileKey}>Offer “cover the fees”</p>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '10px' }}>

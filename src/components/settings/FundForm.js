@@ -72,7 +72,6 @@ const s = {
   },
   emojiRow: { display: 'flex', alignItems: 'center', gap: '10px' },
   clearIcon: { fontSize: '12px', color: '#6b7280', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' },
-  grid: null, // placeholder so the diff below is unambiguous
   emojiGrid: {
     marginTop: '10px', padding: '12px', borderRadius: '12px', border: '1px solid #e5e7eb',
     backgroundColor: 'white', display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: '6px',
@@ -192,7 +191,7 @@ export default function FundForm({ mode, fund = null, otherActiveCount = 0, acco
       )}
       {errors.general && <div style={s.errorBanner}>{errors.general}</div>}
 
-      <div style={s.grid}>
+      <div className="settings-one-column" style={s.grid}>
         <div style={s.field}>
           <label style={s.label}>Name <span style={s.req}>*</span></label>
           <input

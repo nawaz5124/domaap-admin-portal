@@ -270,7 +270,7 @@ export default function UserSettings() {
 
         {adding && (
           <form style={styles.form} onSubmit={handleSubmit}>
-            <div style={styles.grid}>
+            <div className="settings-one-column" style={styles.grid}>
               <div style={styles.field}>
                 <label style={styles.label}>Username</label>
                 <input style={styles.input} value={form.username} onChange={setField('username')} autoComplete="off" required />
@@ -329,13 +329,13 @@ export default function UserSettings() {
           </div>
         )}
 
-        <div style={styles.tableHead}>
+        <div className="settings-table-head" style={styles.tableHead}>
           <span>User</span><span>Email</span><span>Role</span><span>Two-step</span><span>Last login</span><span>Actions</span>
         </div>
 
         {isLoading ? (
           [0, 1, 2].map((i) => (
-            <div key={i} style={styles.row(true)}>
+            <div key={i} className="settings-row" style={styles.row(true)}>
               <div style={styles.nameCell}>
                 <span style={styles.avatar(null)} />
                 <span style={styles.skeleton('120px')} />
@@ -350,7 +350,7 @@ export default function UserSettings() {
           <div style={styles.state}>No portal users yet.</div>
         ) : (
           users.map((u) => (
-            <div key={u.id} style={styles.row(u.isActive)}>
+            <div key={u.id} className="settings-row" style={styles.row(u.isActive)}>
               <div style={styles.nameCell}>
                 <span style={styles.avatar(u.role)}>{(u.fullName || u.username).charAt(0).toUpperCase()}</span>
                 <div style={styles.nameBlock}>
@@ -358,7 +358,8 @@ export default function UserSettings() {
                   <p style={styles.sub}>@{u.username}{!u.isActive && ' · inactive'}</p>
                 </div>
               </div>
-              <span style={{ ...styles.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.email}</span>
+              <span data-label="Email" style={{ ...styles.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.email}</span>
+              <span data-label="Role">
               {canChangeUser(u) ? (
                 <select
                   style={{ ...styles.input, fontSize: '13px', padding: '6px 8px', width: '100%' }}
@@ -376,8 +377,11 @@ export default function UserSettings() {
                 {roleLabel(u.role)}
               </span>
               )}
-              <span style={styles.badge(u.hasTwoStep, '#f0fdf4', '#166534')}>{u.hasTwoStep ? 'Enrolled' : 'Not set up'}</span>
-              <span style={styles.muted}>{formatDate(u.lastLogin)}</span>
+              </span>
+              <span data-label="Two-step">
+                <span style={styles.badge(u.hasTwoStep, '#f0fdf4', '#166534')}>{u.hasTwoStep ? 'Enrolled' : 'Not set up'}</span>
+              </span>
+              <span data-label="Last login" style={styles.muted}>{formatDate(u.lastLogin)}</span>
               {canChangeUser(u) ? (
                 <button
                   type="button"
@@ -387,7 +391,7 @@ export default function UserSettings() {
                   {u.isActive ? 'Deactivate' : 'Reactivate'}
                 </button>
               ) : (
-                <span style={styles.muted}>{isOwnRow(u) ? 'Locked' : '—'}</span>
+                <span data-label="Actions" style={styles.muted}>{isOwnRow(u) ? 'Locked' : '—'}</span>
               )}
             </div>
           ))

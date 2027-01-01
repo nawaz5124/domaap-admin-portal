@@ -216,7 +216,7 @@ export default function DonationSettings() {
           </div>
         )}
 
-        <div style={styles.tableHead}>
+        <div className="settings-table-head" style={styles.tableHead}>
           <span>Name</span>
           <span>Code</span>
           <span>Status</span>
@@ -232,7 +232,7 @@ export default function DonationSettings() {
 
         {isLoading ? (
           [0, 1, 2].map((i) => (
-            <div key={i} style={styles.row(true)}>
+            <div key={i} className="settings-row" style={styles.row(true)}>
               <div style={styles.nameCell}>
                 <span style={styles.swatch('#f3f4f6')} />
                 <span style={styles.emoji} />
@@ -257,7 +257,7 @@ export default function DonationSettings() {
         ) : (
           funds.map((fund) => (
             <div key={fund.code}>
-            <div style={styles.row(fund.isActive)}>
+            <div className="settings-row" style={styles.row(fund.isActive)}>
               <div style={styles.nameCell}>
                 <span style={styles.swatch(fund.colour)} />
                 <span style={styles.emoji}>{fund.emoji}</span>
@@ -266,18 +266,18 @@ export default function DonationSettings() {
                   <p style={styles.tagline}>{fund.tagline || '—'}</p>
                 </div>
               </div>
-              <span><span style={styles.code}>{fund.code}</span></span>
-              <span>
+              <span data-label="Code"><span style={styles.code}>{fund.code}</span></span>
+              <span data-label="Status">
                 <span style={styles.badge(fund.isActive)}>
                   {fund.isActive ? '● Active' : '○ Inactive'}
                 </span>
               </span>
-              <span style={styles.muted}>
+              <span data-label="Paid into" style={styles.muted}>
                 {fund.accountLabel || 'Default account'}
                 {!fund.accountId && <span style={{ color: '#92400e', fontSize: '11px', marginLeft: '6px' }}>default</span>}
               </span>
-              <span style={styles.num}>{(fund.donationCount ?? 0).toLocaleString('en-GB')}</span>
-              <span style={styles.muted}>{formatDate(fund.createdAt)}</span>
+              <span data-label="Donations" style={styles.num}>{(fund.donationCount ?? 0).toLocaleString('en-GB')}</span>
+              <span data-label="Added" style={styles.muted}>{formatDate(fund.createdAt)}</span>
               <span style={{ textAlign: 'right' }}>
                                 <PermissionButton
                   action="manageFunds"
