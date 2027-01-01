@@ -87,7 +87,7 @@ export default function Reports() {
       title: 'Donation Report',
       icon: '📊',
       showFilters: ['paymentMode', 'fundType', 'frequency', 'status', 'giftAid'], 
-      columns: ['cftNo', 'donorName', 'paymentMode', 'fundType', 'date', 'amount', 'giftAid'], 
+      columns: ['cftNo', 'donorName', 'paymentMode', 'fundType', 'status', 'date', 'amount', 'giftAid'], 
       showHmrc: false,
     },
     'donor-book': {
@@ -100,7 +100,7 @@ export default function Reports() {
     'gift-aid': {
       title: 'Gift Aid Report',
       icon: '🎁',
-      showFilters: ['fundType', 'status'], 
+      showFilters: ['fundType'], 
       columns: ['cftNo', 'donorName', 'address', 'postcode', 'date', 'amount', 'giftAid'],
       showHmrc: true,
     },
@@ -114,6 +114,7 @@ export default function Reports() {
     donorName:   { label: 'Donor Name',   align: 'left' },
     paymentMode: { label: 'Payment Mode', align: 'left' },
     fundType:    { label: 'Fund Type',    align: 'left' },
+    status:      { label: 'Status',       align: 'left' },
     date:        { label: 'Date',         align: 'left' },
     amount:      { label: 'Amount',       align: 'right' },
     giftAid:     { label: 'Gift Aid',     align: 'center' },
